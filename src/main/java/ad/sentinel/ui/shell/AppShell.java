@@ -1,0 +1,82 @@
+package ad.sentinel.ui.shell;
+
+import ad.sentinel.service.Services;
+import javafx.geometry.Insets;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+
+/** Sidebar, top bar and the content area, over the drifting background. */
+public class AppShell extends StackPane {
+
+    private final Sidebar sidebar;
+    private final TopBar topBar = new TopBar();
+    private final StackPane contentHost = new StackPane();
+    private final Navigator navigator = new Navigator(contentHost);
+
+    public AppShell() {
+        FrostBackground background = new FrostBackground();
+        background.prefWidthProperty().bind(widthProperty());
+        background.prefHeightProperty().bind(heightProperty());
+
+        sidebar = new Sidebar(Services.settings().currentUser(), Services.incidents().openCount(),
+                this::navigate);
+
+        ScrollPane scroller = new ScrollPane(contentHost);
+        scroller.setFitToWidth(true);
+        scroller.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scroller.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        scroller.getStyleClass().add("content-scroll");
+        contentHost.setPadding(new Insets(0, 2, 18, 2));
+        VBox.setVgrow(scroller, Priority.ALWAYS);
+
+        VBox main = new VBox(18, topBar, scroller);
+        HBox.setHgrow(main, Priority.ALWAYS);
+
+        HBox layout = new HBox(18, sidebar, main);
+        layout.setPadding(new Insets(18));
+
+        getChildren().addAll(background, layout);
+
+        for (Route route : Route.values()) {
+            if (!route.outsideShell()) {
+                navigator.register(route, () -> ScreenFactory.create(route));
+            }
+        }
+    }
+
+    private void navigate(Route route) {
+        if (navigator.isTransitioning()) {
+            return;
+        }
+        navigator.go(route);
+        sidebar.setActive(route);
+        topBar.show(route);
+    }
+
+    /** Opens the first screen; called once the loading sequence finishes. */
+    public void start(Route initial) {
+        navigate(initial);
+    }
+
+    public Navigator navigator() {
+        return navigator;
+    }
+
+    public TopBar topBar() {
+        return topBar;
+    }
+
+    /** Alt+&larr;: steps back and keeps the sidebar and top bar in sync. */
+    public void goBack() {
+        if (!navigator.canGoBack() || navigator.isTransitioning()) {
+            return;
+        }
+        navigator.goBack();
+        Route route = navigator.current();
+        sidebar.setActive(route);
+        topBar.show(route);
+    }
+}

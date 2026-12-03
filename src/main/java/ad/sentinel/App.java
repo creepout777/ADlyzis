@@ -1,0 +1,83 @@
+package ad.sentinel;
+
+import ad.sentinel.ui.Motion;
+import ad.sentinel.ui.Theme;
+import ad.sentinel.ui.components.Logo;
+import ad.sentinel.ui.screens.LoadingScreen;
+import ad.sentinel.ui.screens.SignInScreen;
+import ad.sentinel.ui.shell.AppShell;
+import ad.sentinel.ui.shell.Route;
+import javafx.application.Application;
+import javafx.scene.Scene;
+import javafx.scene.image.Image;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCodeCombination;
+import javafx.scene.input.KeyCombination;
+import javafx.scene.layout.StackPane;
+import javafx.stage.Stage;
+
+/**
+ * Sentinel AD desktop frontend. Flow: sign in &rarr; loading &rarr; Command Center.
+ */
+public class App extends Application {
+
+    private final StackPane root = new StackPane();
+    private AppShell shell;
+
+    @Override
+    public void start(Stage stage) {
+        Theme.loadFonts();
+
+        javafx.geometry.Rectangle2D screen = javafx.stage.Screen.getPrimary().getVisualBounds();
+        double width = Math.min(1440, screen.getWidth() * 0.92);
+        double height = Math.min(900, screen.getHeight() * 0.92);
+        Scene scene = new Scene(root, width, height);
+        scene.getStylesheets().add(
+                App.class.getResource("/ad/sentinel/sentinel.css").toExternalForm());
+        root.getStyleClass().add("frost-root");
+
+        stage.setScene(scene);
+        stage.setTitle("Sentinel");
+        stage.setMinWidth(1024);
+        stage.setMinHeight(640);
+        stage.setResizable(true);
+        Image icon = Logo.appIcon(128);
+        if (icon != null) {
+            stage.getIcons().add(icon);
+        }
+        stage.iconifiedProperty().addListener((o, was, now) -> Motion.setWindowPaused(now));
+
+        scene.getAccelerators().put(
+                new KeyCodeCombination(KeyCode.LEFT, KeyCombination.ALT_DOWN),
+                () -> {
+                    if (shell != null) {
+                        shell.goBack();
+                    }
+                });
+
+        showSignIn();
+        stage.show();
+        stage.centerOnScreen();
+    }
+
+    private void showSignIn() {
+        SignInScreen signIn = new SignInScreen(this::showLoading);
+        root.getChildren().setAll(signIn);
+    }
+
+    private void showLoading() {
+        LoadingScreen loading = new LoadingScreen(this::showShell);
+        root.getChildren().setAll(loading);
+    }
+
+    private void showShell() {
+        shell = new AppShell();
+        root.getChildren().setAll(shell);
+        shell.topBar().installSearchShortcut(root.getScene());
+        shell.start(Route.COMMAND_CENTER);
+    }
+
+    public static void main(String[] args) {
+        launch(args);
+    }
+}

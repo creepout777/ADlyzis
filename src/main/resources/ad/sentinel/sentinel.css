@@ -1,0 +1,612 @@
+/* =====================================================================
+   Sentinel AD - design system "Frost Light"
+   Single stylesheet with looked-up colors. Mirrors mockups/*.dc.html.
+   ===================================================================== */
+
+.root {
+    /* ---- surfaces ------------------------------------------------- */
+    -s-bg-1:        #EAF1FF;
+    -s-bg-2:        #F1EEFF;
+    -s-bg-3:        #FCF1F7;
+    -s-blob-blue:   #BCD3FF;
+    -s-blob-violet: #E1D6FF;
+    -s-blob-pink:   #FFD9E6;
+    -s-grid-line:   rgba(70, 90, 170, 0.06);
+
+    /* ---- text ----------------------------------------------------- */
+    -s-text:        #1F2440;
+    -s-text-soft:   #2C3252;
+    -s-muted:       #3A4163;
+    -s-faint:       #4A5175;
+
+    /* ---- accents -------------------------------------------------- */
+    -s-primary:       #1565C0;
+    -s-primary-ink:   #1557B8;
+    -s-primary-dark:  #0B3C86;
+    -s-red:           #D6264A;
+    -s-red-text:      #B01C3B;
+    -s-red-deep:      #C41F42;
+    -s-amber:         #B45F06;
+    -s-amber-text:    #8E4A04;
+    -s-amber-deep:    #A35405;
+    -s-green:         #0E7C4E;
+    -s-green-text:    #0B6B43;
+    -s-violet:        #6B4FD8;
+    -s-teal:          #0E8A9A;
+    -s-navy:          #141A3A;
+    -s-brand-blue:    #2F5BEA;
+    -s-brand-violet:  #7A5AF8;
+    -s-brand-dot:     #FF4D6D;
+
+    /* ---- lines / tracks ------------------------------------------- */
+    -s-border:      #E3E7F5;
+    -s-border-2:    #DCE1F2;
+    -s-track:       #E6E9F5;
+    -s-row-line:    rgba(31, 36, 64, 0.08);
+
+    /* ---- chip tones (text / bg / border) -------------------------- */
+    -s-chip-red-t:    #B01C3B;  -s-chip-red-b:    #FDE8EC;  -s-chip-red-o:    #F7CBD4;
+    -s-chip-amber-t:  #8E4A04;  -s-chip-amber-b:  #FDF0DC;  -s-chip-amber-o:  #F3D9AE;
+    -s-chip-green-t:  #0B6B43;  -s-chip-green-b:  #E2F5EB;  -s-chip-green-o:  #BFE6D1;
+    -s-chip-blue-t:   #1557B8;  -s-chip-blue-b:   #E5EEFC;  -s-chip-blue-o:   #C5D8F7;
+    -s-chip-violet-t: #5B3FC4;  -s-chip-violet-b: #EEE9FD;  -s-chip-violet-o: #D7CDF8;
+    -s-chip-grey-t:   #4A5175;  -s-chip-grey-b:   #EEF0F6;  -s-chip-grey-o:   #DFE3EE;
+
+    /* ---- glass ---------------------------------------------------- */
+    -s-glass-fill:   rgba(255, 255, 255, 0.58);
+    -s-glass-stroke: rgba(255, 255, 255, 0.92);
+    -s-glass-shadow: rgba(60, 80, 160, 0.10);
+
+    /* ---- base ----------------------------------------------------- */
+    -fx-font-family: "Plus Jakarta Sans";
+    -fx-font-size: 13px;
+    -fx-text-fill: -s-text;
+    -fx-background-color: -s-bg-2;
+    -fx-focus-color: -s-primary;
+    -fx-faint-focus-color: transparent;
+}
+
+.mono { -fx-font-family: "JetBrains Mono"; }
+.mono-medium { -fx-font-family: "JetBrains Mono Medium"; }
+.mono-semibold { -fx-font-family: "JetBrains Mono SemiBold"; }
+
+/* ---------------------------------------------------------------- text */
+.label { -fx-text-fill: -s-text; }
+.t-muted  { -fx-text-fill: -s-muted; }
+.t-soft   { -fx-text-fill: -s-text-soft; }
+.t-faint  { -fx-text-fill: -s-faint; }
+.t-red    { -fx-text-fill: -s-red-text; }
+.t-amber  { -fx-text-fill: -s-amber-text; }
+.t-green  { -fx-text-fill: -s-green-text; }
+.t-blue   { -fx-text-fill: -s-primary-ink; }
+.t-white  { -fx-text-fill: #FFFFFF; }
+
+.page-title    { -fx-font-size: 26px; -fx-font-family: "Plus Jakarta Sans ExtraBold"; -fx-font-weight: normal; }
+.page-subtitle { -fx-font-size: 13px; -fx-text-fill: -s-muted; }
+.card-title    { -fx-font-size: 15px; -fx-font-weight: bold; }
+.card-eyebrow  { -fx-font-size: 12px; -fx-font-family: "Plus Jakarta Sans Medium"; -fx-font-weight: normal; -fx-text-fill: -s-muted; }
+.small         { -fx-font-size: 12px; }
+.tiny          { -fx-font-size: 11px; }
+.strong        { -fx-font-weight: bold; }
+.kpi-value     { -fx-font-size: 30px; -fx-font-weight: bold; }
+.kpi-label     { -fx-font-size: 12px; -fx-font-family: "Plus Jakarta Sans Medium"; -fx-font-weight: normal; -fx-text-fill: -s-muted; }
+
+.link {
+    -fx-text-fill: -s-primary-ink;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-border-color: transparent;
+    -fx-padding: 3 4 3 4;
+    -fx-underline: false;
+    -fx-cursor: hand;
+}
+.link:hover    { -fx-text-fill: -s-primary-dark; -fx-underline: false; }
+.link:visited  { -fx-text-fill: -s-primary-ink; }
+.link:focused  { -fx-border-color: -s-primary; -fx-border-radius: 6; -fx-border-width: 1.5; }
+
+/* ------------------------------------------------------- app backdrop */
+.frost-root { -fx-background-color: linear-gradient(to bottom right, -s-bg-1 0%, -s-bg-2 48%, -s-bg-3 100%); }
+
+/* ------------------------------------------------------------- glass */
+.glass {
+    -fx-background-color: -s-glass-stroke, -s-glass-fill;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 22, 21;
+    -fx-effect: dropshadow(gaussian, -s-glass-shadow, 32, 0.0, 0, 12);
+}
+.glass-sm {
+    -fx-background-color: -s-glass-stroke, -s-glass-fill;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 16, 15;
+    -fx-effect: dropshadow(gaussian, -s-glass-shadow, 22, 0.0, 0, 8);
+}
+.glass-strong {
+    -fx-background-color: rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.55);
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 24, 23;
+    -fx-effect: dropshadow(gaussian, rgba(60, 80, 160, 0.14), 60, 0.0, 0, 24);
+}
+.card-pad    { -fx-padding: 16 18 14 18; }
+.card-pad-lg { -fx-padding: 18 20 16 20; }
+
+.solid-card {
+    -fx-background-color: #E7E9F5, #FFFFFF;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 20, 19;
+    -fx-effect: dropshadow(gaussian, rgba(38, 58, 140, 0.14), 50, 0.0, 0, 24);
+}
+.solid-card-sm {
+    -fx-background-color: #E7E9F5, #FFFFFF;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 14, 13;
+    -fx-effect: dropshadow(gaussian, rgba(38, 58, 140, 0.12), 40, 0.0, 0, 18);
+}
+
+/* -------------------------------------------------------- side panel */
+.sidebar { -fx-padding: 18 12 18 12; }
+
+.account-button {
+    -fx-background-color: -s-border, #FFFFFF;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 14, 13;
+    -fx-padding: 8 10 8 8;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(38, 58, 140, 0.08), 14, 0.0, 0, 4);
+}
+.account-button:hover   { -fx-background-color: -s-border-2, #FFFFFF; }
+.account-button:focused { -fx-background-color: -s-primary, #FFFFFF; }
+.account-name   { -fx-font-size: 13px; -fx-font-weight: bold; }
+.account-detail { -fx-font-family: "JetBrains Mono"; -fx-font-size: 10px; -fx-text-fill: -s-muted; }
+
+.nav-group-label {
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -s-muted;
+    -fx-padding: 0 10 4 10;
+}
+.nav-item {
+    -fx-background-color: transparent;
+    -fx-background-radius: 11;
+    -fx-padding: 7 10 7 25;
+    -fx-text-fill: -s-text-soft;
+    -fx-font-size: 13px;
+    -fx-cursor: hand;
+}
+.nav-item:hover   { -fx-background-color: rgba(255, 255, 255, 0.72); }
+.nav-item:focused { -fx-background-color: rgba(255, 255, 255, 0.72); -fx-border-color: -s-primary; -fx-border-radius: 11; -fx-border-width: 1.5; }
+.nav-item-active {
+    -fx-background-color: -s-border, #FFFFFF;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 11, 10;
+    -fx-padding: 7 10 7 10;
+    -fx-text-fill: -s-text;
+    -fx-font-family: "Plus Jakarta Sans SemiBold"; -fx-font-weight: normal;
+    -fx-effect: dropshadow(gaussian, rgba(38, 58, 140, 0.12), 14, 0.0, 0, 4);
+}
+.nav-item-active:hover { -fx-background-color: -s-border, #FFFFFF; }
+.nav-badge {
+    -fx-background-color: -s-red;
+    -fx-background-radius: 9;
+    -fx-padding: 1 7 1 7;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+}
+
+/* ------------------------------------------------------------ top bar */
+.topbar { -fx-padding: 10 12 10 20; }
+.topbar-eyebrow { -fx-font-size: 11px; -fx-text-fill: -s-muted; }
+.topbar-title   { -fx-font-size: 18px; -fx-font-weight: bold; }
+
+.search-box {
+    -fx-background-color: -s-border, #FFFFFF;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 12, 11;
+    -fx-padding: 6 12 6 12;
+}
+.search-box:focus-within { -fx-background-color: -s-primary, #FFFFFF; }
+.search-field {
+    -fx-background-color: transparent;
+    -fx-text-fill: -s-text;
+    -fx-prompt-text-fill: -s-faint;
+    -fx-padding: 4 0 4 0;
+    -fx-font-size: 13px;
+}
+.kbd {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 10px;
+    -fx-text-fill: -s-faint;
+    -fx-border-color: #D5DAEE;
+    -fx-border-radius: 5;
+    -fx-padding: 1 5 1 5;
+}
+
+.status-chip {
+    -fx-background-color: -s-border, rgba(255, 255, 255, 0.85);
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 20, 19;
+    -fx-padding: 6 11 6 11;
+    -fx-font-size: 11px;
+    -fx-text-fill: -s-text-soft;
+}
+
+.icon-button {
+    -fx-background-color: -s-border, rgba(255, 255, 255, 0.85);
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 12, 11;
+    -fx-padding: 8;
+    -fx-cursor: hand;
+}
+.icon-button:hover   { -fx-background-color: -s-border-2, #FFFFFF; }
+.icon-button:focused { -fx-background-color: -s-primary, #FFFFFF; }
+
+/* ------------------------------------------------------------ buttons */
+.btn-primary {
+    -fx-background-color: -s-primary;
+    -fx-background-radius: 12;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 13px;
+    -fx-font-family: "Plus Jakarta Sans SemiBold"; -fx-font-weight: normal;
+    -fx-padding: 11 16 11 16;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(21, 101, 192, 0.35), 20, 0.0, 0, 8);
+}
+.btn-primary:hover   { -fx-background-color: #1257A8; }
+.btn-primary:pressed { -fx-background-color: -s-primary-dark; }
+.btn-primary:focused { -fx-border-color: #FFFFFF; -fx-border-width: 1.5; -fx-border-radius: 10; -fx-border-insets: 3; }
+
+.btn-primary-lg {
+    -fx-background-color: -s-primary;
+    -fx-background-radius: 10;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 15px;
+    -fx-font-family: "Plus Jakarta Sans SemiBold"; -fx-font-weight: normal;
+    -fx-padding: 14;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(21, 101, 192, 0.35), 24, 0.0, 0, 10);
+}
+.btn-primary-lg:hover   { -fx-background-color: #1257A8; }
+.btn-primary-lg:pressed { -fx-background-color: -s-primary-dark; }
+.btn-primary-lg:focused { -fx-border-color: #FFFFFF; -fx-border-width: 1.5; -fx-border-radius: 8; -fx-border-insets: 3; }
+
+.btn-outline {
+    -fx-background-color: -s-primary, rgba(255, 255, 255, 0.6);
+    -fx-background-insets: 0, 1.5;
+    -fx-background-radius: 10, 9;
+    -fx-text-fill: -s-primary-ink;
+    -fx-font-size: 14px;
+    -fx-font-family: "Plus Jakarta Sans SemiBold"; -fx-font-weight: normal;
+    -fx-padding: 12;
+    -fx-cursor: hand;
+}
+.btn-outline:hover   { -fx-background-color: -s-primary, rgba(229, 238, 252, 0.9); }
+.btn-outline:focused { -fx-background-color: -s-primary-dark, rgba(229, 238, 252, 0.9); }
+
+.btn-ghost {
+    -fx-background-color: -s-border-2, #FFFFFF;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 10, 9;
+    -fx-text-fill: -s-text;
+    -fx-font-size: 14px;
+    -fx-font-family: "Plus Jakarta Sans SemiBold"; -fx-font-weight: normal;
+    -fx-padding: 12;
+    -fx-cursor: hand;
+}
+.btn-ghost:hover   { -fx-background-color: -s-border-2, #F7F8FD; }
+.btn-ghost:focused { -fx-background-color: -s-primary, #FFFFFF; }
+
+.btn-quiet {
+    -fx-background-color: -s-border, rgba(255, 255, 255, 0.85);
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 12, 11;
+    -fx-text-fill: -s-text-soft;
+    -fx-font-size: 13px;
+    -fx-font-family: "Plus Jakarta Sans SemiBold"; -fx-font-weight: normal;
+    -fx-padding: 10 14 10 14;
+    -fx-cursor: hand;
+}
+.btn-quiet:hover   { -fx-background-color: -s-border-2, #FFFFFF; }
+.btn-quiet:focused { -fx-background-color: -s-primary, #FFFFFF; }
+
+.eye-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0 13 0 13;
+    -fx-cursor: hand;
+}
+.eye-button:focused { -fx-border-color: -s-primary; -fx-border-radius: 8; -fx-border-width: 1.5; }
+
+/* ------------------------------------------------------------- inputs */
+.field {
+    -fx-background-color: -s-border-2, #FFFFFF;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 10, 9;
+    -fx-padding: 13 14 13 14;
+    -fx-font-size: 14px;
+    -fx-text-fill: -s-text;
+    -fx-prompt-text-fill: -s-faint;
+}
+.field:focused { -fx-background-color: -s-primary, #FFFFFF; }
+
+.field-shell {
+    -fx-background-color: -s-border-2, #FFFFFF;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 10, 9;
+}
+.field-shell:focus-within { -fx-background-color: -s-primary, #FFFFFF; }
+.field-inner {
+    -fx-background-color: transparent;
+    -fx-padding: 13 0 13 14;
+    -fx-font-size: 14px;
+    -fx-text-fill: -s-text;
+    -fx-prompt-text-fill: -s-faint;
+}
+.field-label { -fx-font-size: 14px; -fx-font-family: "Plus Jakarta Sans Medium"; -fx-font-weight: normal; -fx-text-fill: -s-text; }
+
+.check-box { -fx-text-fill: -s-text-soft; -fx-font-size: 13px; }
+.check-box .box {
+    -fx-background-color: -s-border-2, #FFFFFF;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 5, 4;
+    -fx-padding: 3;
+}
+.check-box:selected .box  { -fx-background-color: -s-primary, -s-primary; }
+.check-box:selected .mark { -fx-background-color: #FFFFFF; }
+.check-box:focused .box   { -fx-background-color: -s-primary-dark, #FFFFFF; }
+
+/* -------------------------------------------------------------- chips */
+.chip        { -fx-background-radius: 20; -fx-padding: 3 9 3 9; -fx-font-size: 11px; -fx-font-family: "Plus Jakarta Sans SemiBold"; -fx-font-weight: normal; }
+.chip-red    { -fx-background-color: -s-chip-red-o,    -s-chip-red-b;    -fx-background-insets: 0, 1; -fx-background-radius: 20, 19; -fx-text-fill: -s-chip-red-t; }
+.chip-amber  { -fx-background-color: -s-chip-amber-o,  -s-chip-amber-b;  -fx-background-insets: 0, 1; -fx-background-radius: 20, 19; -fx-text-fill: -s-chip-amber-t; }
+.chip-green  { -fx-background-color: -s-chip-green-o,  -s-chip-green-b;  -fx-background-insets: 0, 1; -fx-background-radius: 20, 19; -fx-text-fill: -s-chip-green-t; }
+.chip-blue   { -fx-background-color: -s-chip-blue-o,   -s-chip-blue-b;   -fx-background-insets: 0, 1; -fx-background-radius: 20, 19; -fx-text-fill: -s-chip-blue-t; }
+.chip-violet { -fx-background-color: -s-chip-violet-o, -s-chip-violet-b; -fx-background-insets: 0, 1; -fx-background-radius: 20, 19; -fx-text-fill: -s-chip-violet-t; }
+.chip-grey   { -fx-background-color: -s-chip-grey-o,   -s-chip-grey-b;   -fx-background-insets: 0, 1; -fx-background-radius: 20, 19; -fx-text-fill: -s-chip-grey-t; }
+
+.pill-counter {
+    -fx-background-color: #F1F3FB;
+    -fx-background-radius: 8;
+    -fx-padding: 2 7 2 7;
+    -fx-font-size: 11px;
+    -fx-font-family: "Plus Jakarta Sans SemiBold"; -fx-font-weight: normal;
+    -fx-text-fill: -s-text-soft;
+}
+
+/* ------------------------------------------------------- score / bars */
+.score-label { -fx-font-size: 12px; -fx-font-weight: bold; }
+
+.progress-track {
+    -fx-background-color: -s-border, rgba(255, 255, 255, 0.8);
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 3, 3;
+}
+
+/* ------------------------------------------------------------- toggle */
+.toggle-pill          { -fx-cursor: hand; }
+.toggle-pill:focused  { -fx-effect: dropshadow(gaussian, rgba(21, 101, 192, 0.6), 8, 0.4, 0, 0); }
+
+/* -------------------------------------------------------------- table */
+.data-table-head {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -s-muted;
+}
+.data-table-row {
+    -fx-border-color: -s-row-line transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+    -fx-padding: 9 4 9 4;
+}
+.data-table-row-first { -fx-border-width: 0; }
+.data-table-row:hover { -fx-background-color: rgba(255, 255, 255, 0.55); -fx-background-radius: 10; }
+
+.table-view { -fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 0; }
+.table-view .column-header-background { -fx-background-color: transparent; }
+.table-view .column-header,
+.table-view .filler { -fx-background-color: transparent; -fx-border-color: transparent; -fx-size: 30; }
+.table-view .column-header .label { -fx-text-fill: -s-muted; -fx-font-size: 11px; -fx-font-weight: bold; -fx-alignment: center-left; }
+.table-view .table-cell { -fx-border-color: transparent; -fx-text-fill: -s-text; -fx-padding: 9 6 9 0; }
+.table-view .table-row-cell { -fx-background-color: transparent; -fx-border-color: -s-row-line transparent transparent transparent; }
+.table-view .table-row-cell:selected { -fx-background-color: rgba(229, 238, 252, 0.9); }
+.table-view .table-row-cell:selected .table-cell { -fx-text-fill: -s-text; }
+.table-view .placeholder .label { -fx-text-fill: -s-muted; }
+
+/* ------------------------------------------------------- scroll panes */
+.scroll-pane, .scroll-pane > .viewport { -fx-background-color: transparent; }
+.scroll-pane { -fx-padding: 0; -fx-background-insets: 0; }
+.scroll-bar { -fx-background-color: transparent; }
+.scroll-bar .track { -fx-background-color: transparent; -fx-border-color: transparent; }
+.scroll-bar .track-background { -fx-background-color: transparent; }
+.scroll-bar .thumb { -fx-background-color: rgba(70, 90, 170, 0.22); -fx-background-radius: 6; }
+.scroll-bar .thumb:hover { -fx-background-color: rgba(70, 90, 170, 0.34); }
+.scroll-bar .increment-button, .scroll-bar .decrement-button { -fx-padding: 0; -fx-background-color: transparent; }
+.scroll-bar .increment-arrow, .scroll-bar .decrement-arrow { -fx-padding: 0; -fx-shape: null; }
+
+/* ------------------------------------------------------------ tooltip */
+.tooltip {
+    -fx-background-color: -s-navy;
+    -fx-background-radius: 8;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 11px;
+    -fx-padding: 6 9 6 9;
+}
+
+/* ------------------------------------------------------- context menu */
+.context-menu {
+    -fx-background-color: -s-border, #FFFFFF;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 12, 11;
+    -fx-padding: 6;
+    -fx-effect: dropshadow(gaussian, rgba(38, 58, 140, 0.18), 30, 0.0, 0, 10);
+}
+.menu-item { -fx-background-radius: 8; -fx-padding: 7 12 7 12; }
+.menu-item .label { -fx-text-fill: -s-text; -fx-font-size: 13px; }
+.menu-item:focused { -fx-background-color: -s-chip-blue-b; }
+
+/* ------------------------------------------------------- sign-in page */
+.signin-root  { -fx-background-color: #FBFBFE; }
+.signin-left  { -fx-background-color: linear-gradient(to bottom right, -s-bg-1 0%, -s-bg-2 52%, -s-bg-3 100%); }
+.signin-right {
+    -fx-background-color: linear-gradient(to bottom, #FFFFFF, #F6F4FE);
+    -fx-border-color: transparent transparent transparent #ECEEF8;
+    -fx-border-width: 0 0 0 1;
+    -fx-padding: 56 56 48 56;
+}
+.signin-title { -fx-font-size: 28px; -fx-font-weight: bold; }
+.signin-claim { -fx-font-size: 32px; -fx-font-weight: bold; -fx-text-fill: -s-primary-ink; }
+.signin-foot  { -fx-font-size: 12px; -fx-text-fill: -s-text-soft; }
+.wordmark     { -fx-font-size: 19px; -fx-font-family: "Plus Jakarta Sans ExtraBold"; -fx-font-weight: normal; }
+.divider-line { -fx-background-color: rgba(31, 36, 64, 0.14); -fx-min-height: 1; -fx-pref-height: 1; -fx-max-height: 1; }
+.error-text   { -fx-font-size: 12px; -fx-font-family: "Plus Jakarta Sans SemiBold"; -fx-font-weight: normal; -fx-text-fill: -s-red-text; }
+
+/* ------------------------------------------------------- loading page */
+.splash-mark {
+    -fx-background-color: linear-gradient(to bottom right, -s-brand-blue, -s-brand-violet);
+    -fx-background-radius: 32;
+    -fx-effect: dropshadow(gaussian, rgba(47, 91, 234, 0.35), 50, 0.0, 0, 24);
+}
+.splash-wordmark { -fx-font-size: 36px; -fx-font-family: "Plus Jakarta Sans ExtraBold"; -fx-font-weight: normal; }
+.splash-step     { -fx-font-size: 12px; -fx-text-fill: -s-muted; }
+
+/* ---------------------------------------------------- placeholder page */
+.placeholder-note  { -fx-font-size: 13px; -fx-text-fill: -s-muted; }
+.placeholder-badge {
+    -fx-background-color: -s-chip-blue-o, -s-chip-blue-b;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 10, 9;
+    -fx-text-fill: -s-chip-blue-t;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 4 9 4 9;
+}
+
+/* ==================================================================== */
+/*  Component classes used by the Java components                       */
+/* ==================================================================== */
+
+/* sliding active pill behind the sidebar items */
+.nav-pill {
+    -fx-background-color: -s-border, #FFFFFF;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 11, 10;
+    -fx-effect: dropshadow(gaussian, rgba(38, 58, 140, 0.12), 14, 0.0, 0, 4);
+}
+.nav-item-selected { -fx-text-fill: -s-text; -fx-font-family: "Plus Jakarta Sans SemiBold"; -fx-font-weight: normal; }
+.nav-item-selected:hover { -fx-background-color: transparent; }
+.nav-scroll, .nav-scroll > .viewport,
+.content-scroll, .content-scroll > .viewport { -fx-background-color: transparent; }
+
+/* page-header actions */
+.btn-action {
+    -fx-background-color: -s-primary;
+    -fx-background-radius: 11;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 12px;
+    -fx-font-family: "Plus Jakarta Sans SemiBold"; -fx-font-weight: normal;
+    -fx-padding: 10 14 10 14;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(21, 101, 192, 0.28), 18, 0.0, 0, 8);
+}
+.btn-action:hover   { -fx-background-color: #1257A8; }
+.btn-action:pressed { -fx-background-color: -s-primary-dark; }
+.btn-action:focused { -fx-border-color: #FFFFFF; -fx-border-width: 1.5; -fx-border-radius: 9; -fx-border-insets: 3; }
+
+/* quiet white button next to it */
+.btn-chip {
+    -fx-background-color: -s-border, #FFFFFF;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 11, 10;
+    -fx-text-fill: -s-text;
+    -fx-font-size: 12px;
+    -fx-font-family: "Plus Jakarta Sans SemiBold"; -fx-font-weight: normal;
+    -fx-padding: 7 11 7 11;
+    -fx-cursor: hand;
+}
+.btn-chip:hover   { -fx-background-color: -s-border-2, #F7F8FD; }
+.btn-chip:focused { -fx-background-color: -s-primary, #FFFFFF; }
+
+/* key/value row with a hairline on top */
+.spec-row {
+    -fx-border-color: -s-row-line transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+    -fx-padding: 8 0 8 0;
+}
+
+/* 8 px-radius status badge */
+.badge {
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 8, 7;
+    -fx-padding: 2 8 2 8;
+    -fx-font-size: 11px;
+    -fx-font-family: "Plus Jakarta Sans SemiBold"; -fx-font-weight: normal;
+}
+
+.axis-label { -fx-font-size: 10px; -fx-text-fill: -s-muted; }
+.graph-label { -fx-font-size: 10px; }
+.kpi-pad { -fx-padding: 16 18 12 18; }
+
+/* segmented control for chart options */
+.segmented {
+    -fx-background-color: -s-border, rgba(255, 255, 255, 0.85);
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 12, 11;
+    -fx-padding: 3;
+}
+.segment {
+    -fx-background-color: transparent;
+    -fx-background-radius: 9;
+    -fx-text-fill: -s-muted;
+    -fx-font-size: 11px;
+    -fx-font-family: "Plus Jakarta Sans SemiBold"; -fx-font-weight: normal;
+    -fx-padding: 5 10 5 10;
+    -fx-cursor: hand;
+}
+.segment:hover { -fx-background-color: rgba(255, 255, 255, 0.9); }
+.segment-active {
+    -fx-background-color: #FFFFFF;
+    -fx-text-fill: -s-text;
+    -fx-effect: dropshadow(gaussian, rgba(38, 58, 140, 0.12), 8, 0.0, 0, 2);
+}
+
+/* swimlane track */
+.lane-track {
+    -fx-background-color: rgba(255, 255, 255, 0.72);
+    -fx-background-radius: 8;
+    -fx-border-color: -s-border;
+    -fx-border-radius: 8;
+}
+
+/* stream rows on the live monitor */
+.stream-row {
+    -fx-background-color: rgba(255, 255, 255, 0.55);
+    -fx-background-radius: 12;
+    -fx-padding: 8 12 8 12;
+}
+.stream-row:hover { -fx-background-color: rgba(229, 238, 252, 0.75); }
+
+/* code / command block */
+.code-block {
+    -fx-background-color: #F6F7FD;
+    -fx-background-radius: 10;
+    -fx-border-color: -s-border;
+    -fx-border-radius: 10;
+    -fx-padding: 10 12 10 12;
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 11px;
+    -fx-text-fill: -s-text;
+}
+
+/* chat bubbles in the assistant */
+.bubble-user {
+    -fx-background-color: -s-chip-blue-o, -s-chip-blue-b;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 14, 13;
+    -fx-padding: 10 13 10 13;
+}
+.bubble-assistant {
+    -fx-background-color: -s-border, #FFFFFF;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 14, 13;
+    -fx-padding: 10 13 10 13;
+}
+
+/* selected row in a list that drives a side panel */
+.row-selected { -fx-background-color: rgba(229, 238, 252, 0.9); -fx-background-radius: 10; }

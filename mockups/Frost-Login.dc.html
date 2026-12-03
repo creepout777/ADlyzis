@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sentinel AD — Frost Light · Sign in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FBFBFE}
+a{color:#1557B8;text-decoration:none}a:hover{color:#0B3C86}
+@keyframes drift1{0%{transform:translate(0,0) scale(1)}100%{transform:translate(120px,80px) scale(1.15)}}
+@keyframes drift2{0%{transform:translate(0,0) scale(1.08)}100%{transform:translate(-130px,-60px) scale(.94)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes flow{to{stroke-dashoffset:-56}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes sheen{0%{transform:translateX(-140%) skewX(-18deg)}55%,100%{transform:translateX(320%) skewX(-18deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;min-height:900px;background:#FBFBFE;color:#1F2440;font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:14px">
+
+  <section style="flex:1.35 1 560px;position:relative;overflow:hidden;min-height:900px;display:flex;align-items:center;justify-content:center;padding:48px 24px;box-sizing:border-box;background:linear-gradient(125deg,#EAF1FF 0%,#F1EEFF 52%,#FCF1F7 100%)">
+    <div aria-hidden="true" style="position:absolute;left:-18%;top:-20%;width:720px;height:720px;border-radius:50%;background:radial-gradient(circle,#BCD3FF 0%,rgba(188,211,255,0) 68%);opacity:.8;animation:drift1 24s ease-in-out infinite alternate"></div>
+    <div aria-hidden="true" style="position:absolute;left:40%;top:42%;width:760px;height:760px;border-radius:50%;background:radial-gradient(circle,#FFD9E6 0%,rgba(255,217,230,0) 66%);opacity:.9;animation:drift2 28s ease-in-out infinite alternate"></div>
+    <div aria-hidden="true" style="position:absolute;inset:0;background-image:linear-gradient(rgba(70,90,170,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(70,90,170,.06) 1px,transparent 1px);background-size:72px 72px"></div>
+
+    <form style="position:relative;width:100%;max-width:440px;box-sizing:border-box;border-radius:24px;padding:40px 40px 32px;display:flex;flex-direction:column;gap:18px;background:rgba(255,255,255,.55);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.95);box-shadow:inset 0 1px 0 #FFFFFF,0 24px 60px rgba(60,80,160,.14);animation:rise .8s ease-out both">
+      
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <h1 style="margin:0;font-size:28px;font-weight:700;letter-spacing:-.02em;color:#1F2440">Welcome back</h1>
+        <p style="margin:0;color:#2C3252">Sign in to Sentinel AD to monitor LAB.LOCAL.</p>
+      </div>
+      <label style="display:flex;flex-direction:column;gap:7px;font-weight:500;color:#1F2440">Work account
+        <input type="text" placeholder="LAB\username or name@lab.local" autocomplete="username" style="font:400 14px 'Plus Jakarta Sans',sans-serif;color:#1F2440;background:#FFFFFF;border:1px solid #DCE1F2;border-radius:10px;padding:13px 14px;outline:none;box-shadow:0 1px 2px rgba(38,58,140,.08)">
+      </label>
+      <label style="display:flex;flex-direction:column;gap:7px;font-weight:500;color:#1F2440">Password
+        <span style="display:flex;align-items:center;background:#FFFFFF;border:1px solid #DCE1F2;border-radius:10px;box-shadow:0 1px 2px rgba(38,58,140,.08)"><input type="password" placeholder="Enter your password" autocomplete="current-password" style="flex:1;min-width:0;font:400 14px 'Plus Jakarta Sans',sans-serif;color:#1F2440;background:transparent;border:0;padding:13px 14px;outline:none"><button type="button" aria-label="Show password" style="width:44px;height:44px;border:0;background:transparent;color:#4A5175;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg></button></span>
+      </label>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px">
+        <label style="display:flex;align-items:center;gap:8px;color:#2C3252"><input type="checkbox" style="width:16px;height:16px;accent-color:#1565C0">Trust this device for 8 h</label>
+        <a href="#" style="font-weight:600">Forgot password?</a>
+      </div>
+      <a href="Splash.dc.html" style="position:relative;overflow:hidden;font:600 15px 'Plus Jakarta Sans',sans-serif;color:#FFFFFF;background:#1565C0;border:0;border-radius:10px;padding:14px;cursor:pointer;display:block;text-align:center;box-shadow:0 10px 24px rgba(21,101,192,.35)"><span aria-hidden="true" style="position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.35),rgba(255,255,255,0));animation:sheen 4.5s ease-in-out infinite"></span>Sign in</a>
+      <div style="display:flex;align-items:center;gap:12px;color:#2C3252;font-size:13px"><span style="flex:1;height:1px;background:rgba(31,36,64,.14)"></span>or<span style="flex:1;height:1px;background:rgba(31,36,64,.14)"></span></div>
+      <button type="button" style="display:flex;align-items:center;justify-content:center;gap:10px;font:600 14px 'Plus Jakarta Sans',sans-serif;color:#1557B8;background:rgba(255,255,255,.6);border:1.5px solid #1565C0;border-radius:10px;padding:12px;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M8 7h2M14 7h2M8 11h2M14 11h2M10 21v-4h4v4"></path></svg>Continue with company SSO</button>
+      <button type="button" style="display:flex;align-items:center;justify-content:center;gap:10px;font:600 14px 'Plus Jakarta Sans',sans-serif;color:#1F2440;background:#FFFFFF;border:1px solid #DCE1F2;border-radius:10px;padding:12px;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 7a4 4 0 1 0-3.5 6L5 19.5V21h2v-2h2v-2l2.5-2.5A4 4 0 0 0 15 7"></path></svg>Use a security key</button>
+      <p style="margin:4px 0 0;text-align:center;font-size:12px;color:#2C3252">Restricted system · every sign-in is logged and audited</p>
+    </form>
+  </section>
+
+  <section style="flex:1 1 420px;position:relative;box-sizing:border-box;padding:56px 56px 48px;display:flex;flex-direction:column;gap:40px;background:linear-gradient(180deg,#FFFFFF,#F6F4FE);border-left:1px solid #ECEEF8">
+    <div id="lockup" style="display:flex;align-items:center;gap:10px;align-self:flex-start"><svg width="34" height="34" viewBox="0 0 100 100" role="img" aria-label="Sentinel AD"><path fill-rule="evenodd" fill="#2F5BEA" d="M50 6 L88 28 V72 L50 94 L12 72 V28 Z M12 35 H64 V46 H12 Z M36 54 H88 V65 H36 Z"></path><circle cx="74" cy="40.5" r="4.5" fill="#FF4D6D"></circle></svg><span style="font-size:19px;font-weight:800;letter-spacing:-.02em;color:#1F2440">Sentinel</span></div>
+    <div style="display:flex;flex-direction:column;gap:12px;align-items:flex-end;text-align:right">
+      <h2 style="margin:0;font-size:32px;font-weight:700;letter-spacing:-.02em;line-height:1.2;color:#1557B8;max-width:460px">See every path to Domain Admins before an attacker does.</h2>
+      <p style="margin:0;color:#3A4163;max-width:400px;line-height:1.5">Identity graph, behavior analytics and attack stories for your Active Directory, in one place.</p>
+    </div>
+
+    <div style="position:relative;flex:1;min-height:440px">
+      <div style="position:absolute;left:4%;top:6%;width:78%;max-width:420px;background:#FFFFFF;border:1px solid #E7E9F5;border-radius:20px;padding:18px 20px;box-shadow:0 24px 50px rgba(38,58,140,.14);display:flex;flex-direction:column;gap:10px;animation:float 7s ease-in-out infinite">
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-weight:700">Shortest path to Tier 0</span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#4A5175">3 hops</span></div>
+        <svg viewBox="0 0 360 90" style="width:100%;height:auto" role="img" aria-label="john.doe to HELPDESK to svc-backup to Domain Admins"><g stroke="#B45F06" stroke-width="2" stroke-dasharray="6 8" fill="none" style="animation:flow 3s linear infinite"><path d="M40 45 C80 15 110 15 135 45"></path><path d="M135 45 C170 75 200 75 230 45"></path><path d="M230 45 C265 15 295 15 320 45"></path></g><circle cx="40" cy="45" r="15" fill="#D6264A"></circle><circle cx="135" cy="45" r="11" fill="#FFFFFF" stroke="#B45F06" stroke-width="2"></circle><circle cx="230" cy="45" r="11" fill="#FFFFFF" stroke="#B45F06" stroke-width="2"></circle><circle cx="320" cy="45" r="16" fill="#1565C0"></circle><g font-family="Plus Jakarta Sans, sans-serif" font-size="10" fill="#1F2440" text-anchor="middle"><text x="40" y="80">john.doe</text><text x="135" y="74">HELPDESK</text><text x="230" y="74">svc-backup</text><text x="320" y="82">Domain Admins</text></g></svg>
+      </div>
+      <div style="position:absolute;right:2%;top:44%;width:54%;max-width:280px;background:#FFFFFF;border:1px solid #E7E9F5;border-radius:20px;padding:16px 18px;box-shadow:0 24px 50px rgba(38,58,140,.14);display:flex;align-items:center;gap:14px;animation:float 8s 1.2s ease-in-out infinite">
+        <svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="17 high-risk identities"><circle cx="32" cy="32" r="25" fill="none" stroke="#EEF0F8" stroke-width="7"></circle><circle cx="32" cy="32" r="25" fill="none" stroke="#D6264A" stroke-width="7" stroke-linecap="round" stroke-dasharray="36 157" transform="rotate(-90 32 32)"></circle><circle cx="32" cy="32" r="25" fill="none" stroke="#B45F06" stroke-width="7" stroke-linecap="round" stroke-dasharray="100 157" stroke-dashoffset="-42" transform="rotate(-90 32 32)"></circle></svg>
+        <span style="display:flex;flex-direction:column"><span style="font-size:26px;font-weight:700;color:#C41F42">17</span><span style="font-size:12px;color:#3A4163">high-risk identities</span></span>
+      </div>
+      <div style="position:absolute;left:12%;top:76%;background:#FFFFFF;border:1px solid #E7E9F5;border-radius:14px;padding:12px 16px;box-shadow:0 18px 40px rgba(38,58,140,.12);display:flex;align-items:center;gap:10px;animation:float 6.5s .6s ease-in-out infinite">
+        <span style="width:9px;height:9px;border-radius:50%;background:#D6264A;box-shadow:0 0 0 4px rgba(214,38,74,.15)"></span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#B01C3B">INC-2026-0017</span><span style="font-size:12px;color:#2C3252">Identity compromise · investigating</span>
+      </div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+@startuml
+title Sentinel AD - data flow and build order (lab.local)
+top to bottom direction
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #6B7280
+skinparam rectangle {
+  RoundCorner 12
+  BorderColor #6B7280
+  BackgroundColor #FFFFFF
+}
+skinparam package {
+  BorderColor #9CA3AF
+  FontStyle bold
+}
+
+package "Data sources" #F3F4F6 {
+  node "LDAP\nDC01 - lab.local" as LDAP
+  node "Wazuh manager API\nagents and status" as WAPI
+  database "Wazuh indexer\n4624 - 4625 - 4768 - 4769 - Sysmon" as WIDX
+}
+
+database "Sentinel DB\nPostgreSQL or H2" as DB #FEF3C7
+
+package "Level 0 - start here (needs no other menu)" #E1F5EE {
+  rectangle "Data Sources\n(connector settings)" as DS
+  rectangle "Live Threat Monitor" as LIVE <<no DB>>
+  rectangle "Sensor Management" as SENS <<no DB>>
+  rectangle "AD Universe" as UNIV <<no DB>>
+  rectangle "Relationship Explorer" as REL <<no DB>>
+  rectangle "Device Explorer" as DEV <<no DB>>
+  rectangle "Settings & RBAC" as SET
+  rectangle "Attack Simulation\n(attack log S5-S6)" as SIM
+  rectangle "Threat Intelligence\n(optional)" as TI
+  rectangle "Identity Deception Lab\n(optional)" as DEC
+}
+
+package "Level 1 - needs level 0 data" #EEEDFE {
+  rectangle "Detection Engine\n(model + Wazuh rules)" as DET
+  rectangle "Behavior Analytics" as BEH
+  rectangle "Attack Path Intelligence" as PATH
+  rectangle "Temporal Graph" as TEMP
+  rectangle "Privilege Monitoring" as PRIV
+  rectangle "Attack Surface Explorer\n(hardening S10-S12)" as SURF
+}
+
+package "Level 2 - needs level 1 results" #EEEDFE {
+  rectangle "Credential Threats" as CRED
+  rectangle "Identity Explorer" as IDN
+  rectangle "Incidents" as INC
+  rectangle "Blast Radius Simulator" as BLAST
+  rectangle "Privilege Drift Observatory" as DRIFT
+  rectangle "MITRE ATT&CK Explorer" as MITRE
+  rectangle "Detection Coverage" as COV
+}
+
+package "Level 3 - needs incidents" #EEEDFE {
+  rectangle "Forensic Timeline" as TIME
+  rectangle "Attack Story Reconstruction" as STORY
+  rectangle "Evidence Vault" as VAULT
+}
+
+package "Level 4 - build last (combines everything)" #EEEDFE {
+  rectangle "Command Center" as CMD
+  rectangle "Reports" as REP
+  rectangle "AI Investigation Assistant" as AI
+}
+
+' --- data sources to level 0
+DS ..> LDAP : configures
+DS ..> WAPI : configures
+DS ..> WIDX : configures
+WIDX --> LIVE
+WAPI --> SENS
+LDAP --> UNIV
+LDAP --> REL
+LDAP --> DEV
+WAPI --> DEV
+WIDX --> TI
+LDAP --> DEC
+WIDX --> DEC
+
+' --- writes to the Sentinel database
+LDAP --> DB : graph snapshots
+SET --> DB : users, roles, audit
+SIM --> DB : attack times = labels
+TI --> DB : matches
+DEC --> DB : decoys
+
+' --- level 1
+WIDX --> DET : events
+DB --> DET : labels
+DET --> DB : features, model, detections
+WIDX --> BEH
+BEH --> DB : baselines
+DB --> PATH : graph
+DB --> TEMP : snapshots
+WIDX --> PRIV
+DB --> PRIV
+DB --> SURF
+SIM --> SURF : attack replay
+
+' --- level 2
+DET --> CRED
+DET --> IDN
+BEH --> IDN
+PATH --> IDN
+DET --> INC
+BEH --> INC
+INC --> DB : incidents
+PATH --> BLAST
+TEMP --> DRIFT
+DET --> MITRE
+DET --> COV
+SIM --> COV
+
+' --- level 3
+INC --> TIME
+WIDX --> TIME
+INC --> STORY
+TIME --> STORY
+MITRE --> STORY
+INC --> VAULT
+VAULT --> DB : file hashes
+
+' --- level 4
+DB --> CMD
+DB --> REP
+DB --> AI
+WIDX --> AI
+
+legend right
+  Green box = level 0, build first
+  <<no DB>> = works live from Wazuh or LDAP, no database needed
+  Yellow = Sentinel database (Wazuh keeps the raw events)
+  Dotted arrow = configuration only
+endlegend
+@enduml

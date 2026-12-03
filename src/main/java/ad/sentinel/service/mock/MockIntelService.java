@@ -1,0 +1,80 @@
+package ad.sentinel.service.mock;
+
+import ad.sentinel.model.ChatTurn;
+import ad.sentinel.model.Decoy;
+import ad.sentinel.model.IntelMatch;
+import ad.sentinel.service.IntelService;
+
+import java.util.List;
+
+/** Offline intelligence snapshot, deception decoys and the assistant transcript. */
+public class MockIntelService implements IntelService {
+
+    private static final List<IntelMatch> MATCHES = List.of(
+            new IntelMatch("192.168.100.50", "IPv4", "Lab attacker list", "confirmed", "10:02:14",
+                    "4625 burst, 4769 RC4 request", "The Kali host, added by hand for the lab"),
+            new IntelMatch("GetUserSPNs.py", "Tool", "Impacket signatures", "high", "10:20:40",
+                    "Sysmon 1 command line on KALI", "Not monitored: inferred from the DC01 events"),
+            new IntelMatch("kerbrute_windows_amd64.exe", "Tool", "Impacket signatures", "medium", "10:02:14",
+                    "Spray pattern on DC01", "Binary never seen on a monitored host"),
+            new IntelMatch("RC4-HMAC service tickets", "Pattern", "MITRE T1558.003", "high", "10:20:40",
+                    "4769 encryption 0x17", "Downgrade to RC4 is the roasting signature"),
+            new IntelMatch("Pre-auth disabled accounts", "Pattern", "MITRE T1558.004", "high", "10:35:05",
+                    "h.tazi userAccountControl", "Needs event 4768 to be collected"));
+
+    private static final List<Decoy> DECOYS = List.of(
+            new Decoy("svc-sqlbackup", "Honey service account", "3 days ago", "armed", 0, "—",
+                    "SPN set, password never used by any service"),
+            new Decoy("adm.legacy", "Honey admin account", "3 days ago", "armed", 1, "10:02:14",
+                    "Touched by the password spray"),
+            new Decoy("FINANCE-ARCHIVE", "Honey group", "3 days ago", "armed", 0, "—",
+                    "Empty group with a tempting name"),
+            new Decoy("\\\\DC01\\Payroll$", "Honey share", "2 days ago", "armed", 0, "—",
+                    "Access is audited, no real data"));
+
+    private static final List<ChatTurn> TRANSCRIPT = List.of(
+            new ChatTurn("user", "What happened with john.doe this morning?", new String[]{}),
+            new ChatTurn("assistant",
+                    "Between 08:41 and 08:52 john.doe logged on from WS03 for the first time, was added to "
+                            + "HELPDESK by helpdesk-03, then opened a network logon to DC01 and requested an "
+                            + "unusual Kerberos service ticket. The model scored the account 82. "
+                            + "Compromise is not yet confirmed.",
+                    new String[]{"4624 08:41:02", "4728 08:44:02", "4624 08:49:18", "4769 08:52:30"}),
+            new ChatTurn("user", "Does that open a path to Domain Admins?", new String[]{}),
+            new ChatTurn("assistant",
+                    "Yes. P-01 runs john.doe → HELPDESK → svc-backup → Domain Admins in three hops. "
+                            + "The HELPDESK GenericAll on svc-backup is the only theoretical step; removing it "
+                            + "closes the top critical path.",
+                    new String[]{"P-01", "Edge GenericAll HELPDESK→svc-backup"}),
+            new ChatTurn("user", "Why did the Wazuh rules stay quiet at 02:13?", new String[]{}),
+            new ChatTurn("assistant",
+                    "Rule 100106 uses a fixed 22:00–06:00 window and is disabled in this lab, so the 02:13:08 "
+                            + "logon by m.ouali on WS03 only shows up in the model, which compares the hour with "
+                            + "that account's own baseline.",
+                    new String[]{"Rule 100106", "Detection D-108"}));
+
+    @Override
+    public List<IntelMatch> matches() {
+        return MATCHES;
+    }
+
+    @Override
+    public List<Decoy> decoys() {
+        return DECOYS;
+    }
+
+    @Override
+    public List<ChatTurn> transcript() {
+        return TRANSCRIPT;
+    }
+
+    @Override
+    public List<String> suggestedQuestions() {
+        return List.of(
+                "Summarise INC-2026-0017 for a report",
+                "Which identities can reach Domain Admins?",
+                "What would closing the HELPDESK GenericAll change?",
+                "Why was AS-REP roasting missed?",
+                "Compare the model and the Wazuh rules on today's attacks");
+    }
+}
