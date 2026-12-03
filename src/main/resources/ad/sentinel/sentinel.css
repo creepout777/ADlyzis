@@ -622,3 +622,10 @@
     -fx-border-radius: 14;
     -fx-padding: 10 14 10 14;
 }
+
+.small-bold {
+    -fx-font-size: 12px;
+    -fx-font-family: "Plus Jakarta Sans SemiBold";
+    -fx-font-weight: normal;
+    -fx-text-fill: -s-text;
+}

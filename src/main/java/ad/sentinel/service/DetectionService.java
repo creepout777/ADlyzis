@@ -32,6 +32,30 @@ public interface DetectionService {
     /** Feature importances as {name, weight} pairs. */
     List<Object[]> featureImportance();
 
-    /** What each engine catches: {attack, model, rules, note} rows. */
+    /** What each engine catches: {attack, time, rules, model, note} rows. */
     List<String[]> engineComparison();
+
+    /** Logons per hour for the last 7 days, as 7 rows of 24 values in 0..1. */
+    double[][] weeklyLogons(String account);
+
+    /** The cells of {@link #weeklyLogons} that fall outside the baseline. */
+    boolean[][] weeklyAnomalies(String account);
+
+    /** What drives the deviation score, as {factor, score} rows. */
+    List<String[]> deviationFactors(String account);
+
+    /** Peer-group comparison as {label, value, scale} rows. */
+    List<String[]> peerComparison(String account);
+
+    /** Corroborating signals as {signal, value} rows; an empty value is "none". */
+    List<String[]> combinedSignals(String account);
+
+    /** The peer group an account is compared with. */
+    String peerGroup(String account);
+
+    /** Model training facts as {label, value} rows. */
+    List<String[]> modelFacts();
+
+    /** The per-account per-hour feature names fed to the model. */
+    List<String> featureNames();
 }

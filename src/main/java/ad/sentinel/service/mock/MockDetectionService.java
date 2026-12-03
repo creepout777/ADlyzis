@@ -178,11 +178,123 @@ public class MockDetectionService implements DetectionService {
     @Override
     public List<String[]> engineComparison() {
         return List.of(
-                new String[]{"Password spray " + Lab.T_SPRAY, "yes", "yes", "both engines agree"},
-                new String[]{"Kerberoasting " + Lab.T_KERBEROAST, "yes", "yes", "RC4 ticket plus SPN"},
-                new String[]{"AS-REP roasting " + Lab.T_ASREP, "no", "no", "4768 not collected yet"},
-                new String[]{"Unusual hour " + Lab.T_UNUSUAL_HOUR, "yes", "no", "rules use a static window"},
-                new String[]{"New source machine 08:41", "yes", "no", "no rule for unseen host pairs"},
-                new String[]{"Group change 08:44", "no", "yes", "4728 on a watched group"});
+                new String[]{"Password spraying", Lab.T_SPRAY, "yes", "yes", "both engines agree"},
+                new String[]{"Kerberoasting", Lab.T_KERBEROAST, "yes", "yes", "RC4 ticket plus SPN"},
+                new String[]{"AS-REP roasting", Lab.T_ASREP, "no", "no", "4768 not collected yet"},
+                new String[]{"Unusual hour", Lab.T_UNUSUAL_HOUR, "no", "yes", "rules use a static window"},
+                new String[]{"Unusual machine", "11:05:00", "no", "yes", "no rule for unseen host pairs"},
+                new String[]{"Group change", "08:44:00", "yes", "no", "4728 on a watched group"});
+    }
+
+    /** Office-hours shape used for every weekday of the baseline heat map. */
+    private static final double[] WORKDAY = {
+            0, 0, 0, 0, 0, 0, 0, 0.15, 0.55, 0.8, 0.7, 0.62,
+            0.4, 0.66, 0.78, 0.6, 0.45, 0.2, 0.08, 0, 0, 0, 0, 0};
+
+    @Override
+    public double[][] weeklyLogons(String account) {
+        double[][] week = new double[7][24];
+        for (int day = 0; day < 7; day++) {
+            double scale = day >= 5 ? 0.06 : 1 - (day % 3) * 0.12;
+            for (int hour = 0; hour < 24; hour++) {
+                week[day][hour] = WORKDAY[hour] * scale;
+            }
+        }
+        if ("m.ouali".equals(account)) {
+            week[3][2] = 0.9;
+            week[3][3] = 0.7;
+        } else if ("john.doe".equals(account)) {
+            week[4][8] = 0.95;
+        } else if ("svc-sql".equals(account)) {
+            for (int day = 0; day < 7; day++) {
+                for (int hour = 0; hour < 24; hour++) {
+                    week[day][hour] = 0.45;
+                }
+            }
+            week[3][10] = 0.95;
+        }
+        return week;
+    }
+
+    @Override
+    public boolean[][] weeklyAnomalies(String account) {
+        boolean[][] flags = new boolean[7][24];
+        if ("m.ouali".equals(account)) {
+            flags[3][2] = true;
+            flags[3][3] = true;
+        } else if ("john.doe".equals(account)) {
+            flags[4][8] = true;
+        } else if ("svc-sql".equals(account)) {
+            flags[3][10] = true;
+        }
+        return flags;
+    }
+
+    @Override
+    public List<String[]> deviationFactors(String account) {
+        if ("svc-sql".equals(account)) {
+            return List.of(
+                    new String[]{"Logon hours", "22"},
+                    new String[]{"New machines", "15"},
+                    new String[]{"Auth frequency", "48"},
+                    new String[]{"Kerberos activity", "88"},
+                    new String[]{"LDAP queries", "35"},
+                    new String[]{"Privilege use", "44"});
+        }
+        if ("john.doe".equals(account)) {
+            return List.of(
+                    new String[]{"Logon hours", "34"},
+                    new String[]{"New machines", "86"},
+                    new String[]{"Auth frequency", "52"},
+                    new String[]{"Kerberos activity", "40"},
+                    new String[]{"LDAP queries", "25"},
+                    new String[]{"Privilege use", "77"});
+        }
+        return List.of(
+                new String[]{"Logon hours", "82"},
+                new String[]{"New machines", "74"},
+                new String[]{"Auth frequency", "61"},
+                new String[]{"Kerberos activity", "55"},
+                new String[]{"LDAP queries", "18"},
+                new String[]{"Privilege use", "40"});
+    }
+
+    @Override
+    public List<String[]> peerComparison(String account) {
+        return List.of(
+                new String[]{"Distinct hosts \u00b7 7 d", "3", "4"},
+                new String[]{"Peer median", "1", "4"},
+                new String[]{"DC logons \u00b7 7 d", "2", "4"},
+                new String[]{"Peer median ", "0.1", "4"});
+    }
+
+    @Override
+    public List<String[]> combinedSignals(String account) {
+        return List.of(
+                new String[]{"Unusual hour", "02:14 Thu"},
+                new String[]{"New machine", "WS02 \u2192 DC01"},
+                new String[]{"Sensitive server", "DC01"},
+                new String[]{"Group change", ""});
+    }
+
+    @Override
+    public String peerGroup(String account) {
+        return "svc-sql".equals(account) ? "Service accounts (4 accounts)" : "Finance (12 users)";
+    }
+
+    @Override
+    public List<String[]> modelFacts() {
+        return List.of(
+                new String[]{"Algorithm", "Random Forest"},
+                new String[]{"Split", "70 % train · 30 % test"},
+                new String[]{"Labels", "attack times noted in S5–S6"},
+                new String[]{"Top feature", "failed_logons (4625)"});
+    }
+
+    @Override
+    public List<String> featureNames() {
+        return List.of("failed_logons (4625)", "distinct_target_accounts", "tgs_requests (4769)",
+                "rc4_tgs_ratio", "asrep_requests (4768)", "logon_hour_deviation",
+                "new_host_flag", "distinct_hosts");
     }
 }

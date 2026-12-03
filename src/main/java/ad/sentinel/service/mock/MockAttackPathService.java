@@ -15,27 +15,27 @@ public class MockAttackPathService implements AttackPathService {
                     List.of("john.doe", "HELPDESK", "svc-backup", "Domain Admins"),
                     List.of("MemberOf", "GenericAll", "MemberOf"),
                     "Remove HELPDESK GenericAll on svc-backup",
-                    "The group change at 08:44 opened this path"),
+                    "The group change at 08:44 opened this path", "3 Dec"),
             new AttackPath("P-02", "svc-sql → WS02 → DC01", "theoretical", 2, 81,
                     List.of("svc-sql", "WS02", "DC01"),
                     List.of("HasSession", "CanRDP"),
                     "Set a 25-character password and AES-only encryption",
-                    "Permission only: the RDP right has never been used"),
+                    "Permission only: the RDP right has never been used", "2 Dec"),
             new AttackPath("P-03", "m.ouali → WS03 → DC01", "observed", 2, 72,
                     List.of("m.ouali", "WS03", "DC01"),
                     List.of("HasSession", "NetworkLogon"),
                     "Restrict interactive logon on WS03 to its owner",
-                    "Logon at 02:13:08 came through this path"),
+                    "Logon at 02:13:08 came through this path", "3 Dec"),
             new AttackPath("P-04", "helpdesk-03 → HELPDESK → john.doe", "theoretical", 2, 58,
                     List.of("helpdesk-03", "HELPDESK", "john.doe"),
                     List.of("MemberOf", "GenericAll"),
                     "Scope helpdesk password resets to a dedicated OU",
-                    "GenericAll on 6 staff accounts"),
+                    "GenericAll on 6 staff accounts", "1 Dec"),
             new AttackPath("P-05", "svc-deploy → WS01 → DC01", "theoretical", 2, 41,
                     List.of("svc-deploy", "WS01", "DC01"),
                     List.of("GenericWrite", "NetworkLogon"),
                     "Remove GenericWrite on the WS01 computer object",
-                    "Deployment account can rewrite a computer object"));
+                    "Deployment account can rewrite a computer object", "28 Nov"));
 
     private static final List<DriftEvent> DRIFT = List.of(
             new DriftEvent("08:44", "john.doe", "added", "HELPDESK", "helpdesk-03", "high", false),
@@ -57,6 +57,17 @@ public class MockAttackPathService implements AttackPathService {
     @Override
     public AttackPath path(String id) {
         return PATHS.stream().filter(p -> p.id().equals(id)).findFirst().orElse(PATHS.get(0));
+    }
+
+    @Override
+    public List<String[]> priorityBreakdown(String pathId) {
+        return List.of(
+                new String[]{"Hops (fewer = worse)", "90"},
+                new String[]{"Final privilege: Domain Admins", "100"},
+                new String[]{"Exposure of intermediate accounts", "72"},
+                new String[]{"Session on sensitive machine", "85"},
+                new String[]{"Data freshness (6 h)", "95"},
+                new String[]{"Relationship reliability", "80"});
     }
 
     @Override
@@ -83,6 +94,53 @@ public class MockAttackPathService implements AttackPathService {
     }
 
     @Override
+    public List<String[]> changeList() {
+        return List.of(
+                new String[]{"+", "john.doe", "MemberOf", "HELPDESK", "3 Dec 08:44", "adds"},
+                new String[]{"+", "helpdesk-03", "GenericAll", "6 users", "2 Dec 16:20", "adds"},
+                new String[]{"+", "KALI", "new computer", "Contractors OU", "2 Dec 10:02", "adds"},
+                new String[]{"-", "k.idrissi", "MemberOf", "Enterprise Admins", "2 Dec 11:03", "reduces"},
+                new String[]{"-", "svc-old", "account", "disabled", "1 Dec 18:30", "reduces"},
+                new String[]{"+", "svc-deploy", "AdminTo", "WS01", "1 Dec 17:12", "adds"});
+    }
+
+    @Override
+    public int[] changeTotals() {
+        return new int[]{6, 2, 2};
+    }
+
+    @Override
+    public List<String[]> protectedGroups() {
+        return List.of(
+                new String[]{"Domain Admins", "2", "+0", "Tier 0"},
+                new String[]{"Enterprise Admins", "1", "\u22121", "Tier 0"},
+                new String[]{"Schema Admins", "0", "+0", "Tier 0"},
+                new String[]{"Backup Operators", "1", "+0", "Tier 0"},
+                new String[]{"Account Operators", "0", "+0", "Tier 0"},
+                new String[]{"HELPDESK", "5", "+1", "Tier 0 path"});
+    }
+
+    @Override
+    public List<String[]> privilegeFeed() {
+        return List.of(
+                new String[]{"08:44", "4728", "john.doe added to HELPDESK", "by it.admin2"},
+                new String[]{"Yesterday 17:12", "4732",
+                        "svc-deploy added to local Administrators on WS01", "by GPO"},
+                new String[]{"2 Dec 11:03", "4756",
+                        "k.idrissi removed from Enterprise Admins", "by admin.t0"},
+                new String[]{"1 Dec 09:40", "5136", "AdminSDHolder ACL modified", "by admin.t0"});
+    }
+
+    @Override
+    public List<String[]> privilegeKpis() {
+        return List.of(
+                new String[]{"Tier 0 accounts", "3", "direct members"},
+                new String[]{"Changes \u00b7 7 days", "4", ""},
+                new String[]{"Unapproved changes", "1", "no change ticket"},
+                new String[]{"Stale admins", "1", "no logon > 90 days"});
+    }
+
+    @Override
     public List<String[]> snapshots() {
         return List.of(
                 new String[]{"4 days ago", "94", "128", "4"},
@@ -97,6 +155,30 @@ public class MockAttackPathService implements AttackPathService {
     @Override
     public List<DriftEvent> drift() {
         return DRIFT;
+    }
+
+    @Override
+    public List<String[]> hardeningFixes() {
+        return List.of(
+                new String[]{"Service account passwords", "12 characters, RC4 allowed",
+                        "28+ characters, AES only"},
+                new String[]{"Kerberos pre-authentication", "disabled on h.tazi",
+                        "required on every account"},
+                new String[]{"Account lockout", "none", "lockout after 10 failures / 15 min"},
+                new String[]{"Off-hours logons", "allowed", "alerting rule 100140"});
+    }
+
+    @Override
+    public List<String[]> attackReplay() {
+        return List.of(
+                new String[]{"Password spraying", "Detected · 58 failures",
+                        "Blocked by lockout + detected"},
+                new String[]{"Kerberoasting", "Ticket cracked in 4 min",
+                        "Ticket obtained, crack fails + detected"},
+                new String[]{"AS-REP roasting", "Hash obtained for h.tazi",
+                        "Fails: pre-auth required"},
+                new String[]{"Unusual hour logon", "Detected by model only",
+                        "Detected by model and rule"});
     }
 
     @Override

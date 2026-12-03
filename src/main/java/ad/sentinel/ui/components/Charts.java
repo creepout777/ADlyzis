@@ -317,6 +317,17 @@ public final class Charts {
      */
     public static VBox heatmap(String[] rowLabels, String[] colLabels, double[][] values,
                                Color color, double cell, double gap) {
+        return heatmap(rowLabels, colLabels, values, color, null, null, cell, gap);
+    }
+
+    /**
+     * Heat map where cells flagged in {@code alert} are drawn in
+     * {@code alertColor} instead: the behaviour baseline uses it for the hours
+     * an account has never been seen in.
+     */
+    public static VBox heatmap(String[] rowLabels, String[] colLabels, double[][] values,
+                               Color color, Color alertColor, boolean[][] alert,
+                               double cell, double gap) {
         VBox box = new VBox(gap);
         for (int r = 0; r < values.length; r++) {
             HBox row = new HBox(gap);
@@ -329,7 +340,9 @@ public final class Charts {
             }
             for (int c = 0; c < values[r].length; c++) {
                 double v = Math.max(0, Math.min(1, values[r][c]));
-                Color fill = Theme.TRACK.interpolate(color, v);
+                boolean flagged = alert != null && alert[r][c];
+                Color fill = Theme.TRACK.interpolate(flagged ? alertColor : color,
+                        flagged ? Math.max(0.55, v) : v);
                 Region block = Ui.colorBlock(fill, cell, cell, 4);
                 javafx.scene.control.Tooltip.install(block, Ui.tip(colLabels == null
                         ? String.valueOf(Math.round(v * 100))
