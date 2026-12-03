@@ -17,6 +17,15 @@ public interface IntelService {
 
     List<String> suggestedQuestions();
 
+    /** The last decoy touch as {label, value} rows. */
+    List<String[]> lastDecoyTouch();
+
+    /** Local indicator list as {indicator, type, context, matches, seen in} rows. */
+    List<String[]> indicators();
+
+    /** The techniques this lab tracks, as {name, technique} rows. */
+    List<String[]> labTechniques();
+
     /** Guardrails shown next to the assistant, as {label, value} rows. */
     List<String[]> guardrails();
 

@@ -23,14 +23,14 @@ public class MockIntelService implements IntelService {
                     "h.tazi userAccountControl", "Needs event 4768 to be collected"));
 
     private static final List<Decoy> DECOYS = List.of(
-            new Decoy("svc-sqlbackup", "Honey service account", "3 days ago", "armed", 0, "—",
-                    "SPN set, password never used by any service"),
-            new Decoy("adm.legacy", "Honey admin account", "3 days ago", "armed", 1, "10:02:14",
-                    "Touched by the password spray"),
-            new Decoy("FINANCE-ARCHIVE", "Honey group", "3 days ago", "armed", 0, "—",
-                    "Empty group with a tempting name"),
-            new Decoy("\\\\DC01\\Payroll$", "Honey share", "2 days ago", "armed", 0, "—",
-                    "Access is audited, no real data"));
+            new Decoy("adm.legacy.backup", "Fake admin account", "no rights", "alerting", 1,
+                    "2 Dec 03:11", "Touched by a failed logon from KALI"),
+            new Decoy("svc-backup-old", "Service account with SPN (honey SPN)", "no rights",
+                    "armed", 0, "—", "SPN set, password never used by any service"),
+            new Decoy("HR-Payroll-Share", "Decoy file share", "lab only", "armed", 0, "—",
+                    "Access is audited, no real data"),
+            new Decoy("tier0-break-glass", "Decoy in a sensitive-looking group", "no rights",
+                    "armed", 0, "—", "Empty group with a tempting name"));
 
     private static final List<ChatTurn> TRANSCRIPT = List.of(
             new ChatTurn("user", "What happened with john.doe this morning?", new String[]{}),
@@ -76,6 +76,37 @@ public class MockIntelService implements IntelService {
                 "Which privileged accounts behave unusually?",
                 "Explain the Kerberoasting detection on svc-sql",
                 "What is the impact of disabling john.doe?");
+    }
+
+    @Override
+    public List<String[]> lastDecoyTouch() {
+        return List.of(
+                new String[]{"Event", "4625 failed logon"},
+                new String[]{"Source host", "KALI"},
+                new String[]{"Source account", "contractor.7"},
+                new String[]{"Wazuh level", "14"});
+    }
+
+    @Override
+    public List<String[]> indicators() {
+        return List.of(
+                new String[]{"192.168.100.50", "IP", "Lab attacker (Kali)", "312 matches",
+                        "4625, 4769, 4768"},
+                new String[]{"Rubeus.exe", "File name", "Kerberoasting tool", "0 matches",
+                        "Sysmon 1"},
+                new String[]{"GetUserSPNs", "Tool", "Impacket Kerberoasting", "via 4769",
+                        "from Kali"},
+                new String[]{"GetNPUsers", "Tool", "Impacket AS-REP roasting", "via 4768",
+                        "from Kali"});
+    }
+
+    @Override
+    public List<String[]> labTechniques() {
+        return List.of(
+                new String[]{"Password spraying", "T1110.003"},
+                new String[]{"Kerberoasting", "T1558.003"},
+                new String[]{"AS-REP roasting", "T1558.004"},
+                new String[]{"Valid accounts (odd hour/host)", "T1078"});
     }
 
     @Override

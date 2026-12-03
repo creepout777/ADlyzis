@@ -21,7 +21,9 @@ import ad.sentinel.ui.screens.investigation.IncidentsScreen;
 import ad.sentinel.ui.screens.intel.AiAssistantScreen;
 import ad.sentinel.ui.screens.intel.DetectionCoverageScreen;
 import ad.sentinel.ui.screens.intel.MitreAttackExplorerScreen;
+import ad.sentinel.ui.screens.intel.ThreatIntelligenceScreen;
 import ad.sentinel.ui.screens.lab.AttackSimulationScreen;
+import ad.sentinel.ui.screens.lab.IdentityDeceptionLabScreen;
 import ad.sentinel.ui.screens.lab.PrivilegeDriftObservatoryScreen;
 import ad.sentinel.ui.screens.management.DataSourcesScreen;
 import ad.sentinel.ui.screens.management.ReportsScreen;
@@ -59,11 +61,13 @@ public final class ScreenFactory {
             case EVIDENCE_VAULT -> new EvidenceVaultScreen();
             case AI_INVESTIGATION_ASSISTANT -> new AiAssistantScreen();
             case REPORTS -> new ReportsScreen();
+            case THREAT_INTELLIGENCE -> new ThreatIntelligenceScreen();
+            case IDENTITY_DECEPTION_LAB -> new IdentityDeceptionLabScreen();
             case ATTACK_SIMULATION -> new AttackSimulationScreen();
             case DATA_SOURCES -> new DataSourcesScreen();
             case SENSOR_MANAGEMENT -> new SensorManagementScreen();
             case SETTINGS_RBAC -> new SettingsRbacScreen();
-            default -> new PlaceholderScreen(route);
+            case SIGN_IN, LOADING -> new PlaceholderScreen(route);
         };
     }
 }
