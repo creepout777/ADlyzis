@@ -31,9 +31,8 @@ Alt+← steps back, ⌘K / Ctrl+K focuses the search field.
 Advanced Lab, Management). See `CLAUDE.md` for the full list and
 `mockups/*.dc.html` for the design source of each one.
 
-Built so far: theme and components, app shell, sign-in, loading,
-Data Sources, Sensor Management. The remaining screens are still the
-placeholder scaffold.
+All of them are built from their mockup: every sidebar entry opens a real
+screen, filled from the canonical mock dataset.
 
 ## Layout
 
