@@ -91,14 +91,52 @@ public class MockIncidentService implements IncidentService {
     public List<String[]> story(String incidentId) {
         if ("INC-2026-0015".equals(incidentId)) {
             return List.<String[]>of(
-                    new String[]{Lab.T_KERBEROAST, "4769", "T1558.003",
-                            "RC4-HMAC service ticket for MSSQLSvc requested from 192.168.100.50"});
+                    new String[]{Lab.T_KERBEROAST.substring(0, 5), "Kerberoasting", "T1558.003",
+                            "high", "RC4-HMAC service ticket for MSSQLSvc requested from "
+                            + Lab.KALI_IP, "Event 4769 · Wazuh level 12"});
         }
         return List.of(
-                new String[]{"08:41", "4624", "T1078", "New source workstation WS03"},
-                new String[]{"08:44", "4728", "T1098", "Added to HELPDESK"},
-                new String[]{"08:49", "4624", "T1021", "Network logon to DC01"},
-                new String[]{"08:52", "4769", "T1550", "Unusual Kerberos pattern"});
+                new String[]{"08:41", "Unusual authentication", "T1078", "high",
+                        "john.doe logs on from WS03, never used in 90 days",
+                        "Event 4624 · Wazuh level 8"},
+                new String[]{"08:44", "Privilege modification", "T1098", "high",
+                        "john.doe added to HELPDESK by it.admin2",
+                        "Event 4728 · Wazuh level 10"},
+                new String[]{"08:49", "Sensitive resource access", "T1021", "medium",
+                        "Network logon from WS03 to DC01",
+                        "Event 4624 type 3 · Wazuh level 10"},
+                new String[]{"08:52", "Unusual Kerberos pattern", "T1550", "medium",
+                        "27 service tickets in 40 s, outside baseline",
+                        "Event 4769 · Wazuh level 12"});
+    }
+
+    @Override
+    public List<String[]> possibleStory(String incidentId) {
+        return List.of(
+                new String[]{"next", "Credential theft on WS03", "T1003", "theoretical",
+                        "SeBackupPrivilege in the new token allows an LSASS dump",
+                        "No Sysmon 10 seen · permission only"},
+                new String[]{"next", "Reach svc-backup", "T1098", "theoretical",
+                        "HELPDESK holds GenericAll on svc-backup",
+                        "Permission from the graph of 3 Dec 06:00"},
+                new String[]{"next", "Domain Admins", "T1078.002", "theoretical",
+                        "svc-backup is a member of Backup Operators",
+                        "3 hops in total · path P-01"});
+    }
+
+    @Override
+    public List<String[]> relatedObjects(String incidentId) {
+        return List.of(
+                new String[]{"JD", "john.doe", "User · score 82"},
+                new String[]{"IA", "it.admin2", "Made the group change"},
+                new String[]{"WS", "WS03", "Workstation"},
+                new String[]{"DC", "DC01", "Domain controller"});
+    }
+
+    @Override
+    public List<String> responseActions(String incidentId) {
+        return List.of("Reset john.doe password", "Remove from HELPDESK",
+                "Isolate WS03 via Wazuh active response");
     }
 
     @Override
