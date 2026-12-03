@@ -30,6 +30,18 @@ public interface WazuhService {
 
     String indexerUrl();
 
+    /**
+     * Rows of the live event stream as
+     * {time, wazuh level, event id, description, account, initials, host}.
+     */
+    List<String[]> streamRows();
+
+    /** Today's volume per event id as {label, count} rows. */
+    List<String[]> eventsById();
+
+    /** Live monitor headline figures: events/hour, high level, accounts, lag. */
+    List<String[]> streamKpis();
+
     int agentsActive();
 
     int agentsTotal();

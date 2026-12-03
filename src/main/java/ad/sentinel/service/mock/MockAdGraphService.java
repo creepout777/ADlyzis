@@ -72,19 +72,19 @@ public class MockAdGraphService implements AdGraphService {
                     new String[]{"Domain Computers"}, null, "AES256", "2025-10-04", "2026-11-20", 0));
 
     private static final List<Host> HOSTS = List.of(
-            new Host("DC01", Lab.DC_IP, "Windows Server 2022", "4 GB", "Domain controller", "001", "active",
-                    true, true, 38, "12:42:00", "Administrator", 412, 6,
+            new Host("DC01", Lab.DC_IP, "Windows Server 2022", "4 GB", "Domain Controller", "001", "active",
+                    true, true, 40, "10:42:05", "Administrator", 412, 6,
                     new String[]{"AD DS, DNS, Kerberos KDC", "Wazuh agent 4.7.2 + Sysmon 15.1"}),
-            new Host("WS01", "192.168.100.21", "Windows 10", "3 GB", "Workstation", "002", "active",
-                    true, true, 21, "12:41:58", "y.alaoui", 96, 14,
+            new Host("WS01", "192.168.100.21", "Windows 10", "3 GB", "Workstations", "002", "active",
+                    true, true, 18, "10:42:03", "y.alaoui", 96, 14,
                     new String[]{"Target of the password spray", "Wazuh agent 4.7.2 + Sysmon 15.1"}),
-            new Host("WS02", "192.168.100.22", "Windows 10", "3 GB", "Workstation", "003", "active",
-                    true, true, 26, "12:41:59", "svc-sql", 88, 9,
+            new Host("WS02", "192.168.100.22", "Windows 10", "3 GB", "Workstations", "003", "active",
+                    true, true, 34, "10:42:02", "svc-sql", 88, 9,
                     new String[]{"svc-sql ticket requested from here", "Wazuh agent 4.7.2 + Sysmon 15.1"}),
-            new Host("WS03", "192.168.100.23", "Windows 11", "3 GB", "Workstation", "004", "active",
-                    true, true, 57, "12:42:01", "m.ouali", 74, 3,
+            new Host("WS03", "192.168.100.23", "Windows 11", "3 GB", "Workstations", "004", "active",
+                    true, true, 61, "10:42:01", "m.ouali", 74, 3,
                     new String[]{"Logon at 02:13:08 by m.ouali", "New source for john.doe at 08:41"}),
-            new Host("KALI", Lab.KALI_IP, "Kali Linux", "2 GB", "Attacker (not monitored)", "—", "none",
+            new Host("KALI", Lab.KALI_IP, "Kali Linux", "2 GB", "not domain-joined", "—", "none",
                     false, false, 100, "10:35:05", "-", 0, 0,
                     new String[]{"Source of S5 and S6 attacks", "No agent: seen only through DC01 events"}));
 
@@ -161,6 +161,29 @@ public class MockAdGraphService implements AdGraphService {
                 new String[]{"Finance", "14", "Tier 2"},
                 new String[]{"HR", "9", "Tier 2"},
                 new String[]{"Domain Users", "60", "all accounts"});
+    }
+
+    @Override
+    public List<String[]> relationshipQuery() {
+        return List.of(
+                new String[]{"HELPDESK", "GenericAll", "svc-backup", "14 Nov", "theoretical"},
+                new String[]{"john.doe", "MemberOf", "HELPDESK", "3 Dec 08:44", "new"},
+                new String[]{"svc-backup", "MemberOf", "Backup Operators", "2 Feb", "theoretical"},
+                new String[]{"IT-Admins", "WriteDACL", "GPO Default Domain", "19 Sep", "theoretical"},
+                new String[]{"john.doe", "HasSession", "WS03", "3 Dec 08:41", "observed"},
+                new String[]{"WS03", "AdminTo", "DC01", "3 Dec 08:49", "observed"});
+    }
+
+    @Override
+    public List<String[]> edgeTypeCounts() {
+        return List.of(
+                new String[]{"MemberOf", "180"},
+                new String[]{"HasSession", "64"},
+                new String[]{"AdminTo", "22"},
+                new String[]{"GenericAll", "9"},
+                new String[]{"WriteDACL", "4"},
+                new String[]{"Owns", "6"},
+                new String[]{"CanRDP", "31"});
     }
 
     @Override

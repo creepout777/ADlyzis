@@ -1,0 +1,195 @@
+package ad.sentinel.ui.screens.command;
+
+import ad.sentinel.service.Services;
+import ad.sentinel.service.mock.Lab;
+import ad.sentinel.ui.Theme;
+import ad.sentinel.ui.components.Charts;
+import ad.sentinel.ui.components.Chip;
+import ad.sentinel.ui.components.DataTable;
+import ad.sentinel.ui.components.FlexRow;
+import ad.sentinel.ui.components.GlassCard;
+import ad.sentinel.ui.components.Ui;
+import ad.sentinel.ui.shell.Route;
+import ad.sentinel.ui.shell.Screen;
+import javafx.scene.Node;
+import javafx.scene.control.Button;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Live Threat Monitor, from {@code mockups/S-Live-Threat-Monitor.dc.html}. */
+public class LiveThreatMonitorScreen extends Screen {
+
+    private static final Color[] SPARK_COLORS = {Theme.PRIMARY, Theme.RED, Theme.VIOLET, Theme.GREEN};
+    private static final double[][] SPARKS = {
+            {3, 8, 14, 11, 23, 31, 37},
+            {3, 3, 11.3, 3, 11.3, 22.7, 34},
+            {3, 6.8, 6.8, 20.4, 13.6, 27.2, 34},
+            {34, 22.7, 11.3, 5.7, 5.7, 3, 3}};
+
+    private final DataTable stream = new DataTable(
+            new String[]{"Time", "Level", "Event ID", "Description", "Account", "Host", ""},
+            new double[]{0.11, 0.07, 0.09, 0.26, 0.19, 0.1, 0.12});
+    private String filter = "All";
+
+    @Override
+    public Route route() {
+        return Route.LIVE_THREAT_MONITOR;
+    }
+
+    @Override
+    protected String pageTitle() {
+        return "Live Threat Monitor";
+    }
+
+    @Override
+    protected String pageSubtitle() {
+        return "Wazuh alerts from the 4 lab machines, enriched with identity context.";
+    }
+
+    @Override
+    protected Node[] actions() {
+        HBox tabs = new HBox(4);
+        tabs.getStyleClass().add("segmented");
+        String[] names = {"All", "4624", "4625", "4769", "Level ≥ 10"};
+        List<Button> buttons = new ArrayList<>();
+        for (String name : names) {
+            Button tab = new Button(name);
+            tab.getStyleClass().add("segment");
+            if ("All".equals(name)) {
+                tab.getStyleClass().add("segment-active");
+            }
+            tab.setOnAction(e -> {
+                buttons.forEach(b -> b.getStyleClass().remove("segment-active"));
+                tab.getStyleClass().add("segment-active");
+                filter = name;
+                fillStream();
+            });
+            buttons.add(tab);
+            tabs.getChildren().add(tab);
+        }
+
+        Button pause = Ui.quiet("Pause stream");
+        pause.setOnAction(e -> {
+            boolean paused = pause.getText().startsWith("Pause");
+            pause.setText(paused ? "Resume stream" : "Pause stream");
+            setStreamLive(!paused);
+        });
+        return new Node[]{tabs, pause, Ui.action("Save view")};
+    }
+
+    @Override
+    protected List<Node> rows() {
+        return List.of(kpis(), row(streamCard(), rightColumn()));
+    }
+
+    private Node kpis() {
+        FlexRow row = new FlexRow(18, 18);
+        List<String[]> kpis = Services.wazuh().streamKpis();
+        for (int i = 0; i < kpis.size(); i++) {
+            String[] kpi = kpis.get(i);
+            GlassCard card = sparkKpi(kpi[0], kpi[1], kpi[2], kpi[3], SPARK_COLORS[i], SPARKS[i],
+                    i == 1 ? Theme.RED_DEEP : i == 3 ? Theme.GREEN_TEXT : null);
+            row.add(card, 1, 220);
+        }
+        return row;
+    }
+
+    /** KPI tile with a sparkline, the shape this screen uses four times. */
+    private GlassCard sparkKpi(String label, String value, String pill, String footer,
+                             Color sparkColor, double[] spark, Color valueColor) {
+        GlassCard card = new GlassCard(6);
+        card.getStyleClass().remove("card-pad-lg");
+        card.getStyleClass().add("kpi-pad");
+        HBox head = pill == null || pill.isEmpty()
+                ? Ui.row(8, Ui.lbl(label, "kpi-label"))
+                : Ui.row(8, Ui.lbl(label, "kpi-label"), Ui.grow(),
+                        "healthy".equals(pill) ? Chip.badge(pill, Chip.Tone.GREEN)
+                                : Ui.lbl(pill, "pill-counter"));
+        var valueLabel = Ui.lbl(value, "kpi-value");
+        if (valueColor != null) {
+            valueLabel.setTextFill(valueColor);
+        }
+        double[] inverted = new double[spark.length];
+        for (int i = 0; i < spark.length; i++) {
+            inverted[i] = 40 - spark[i];
+        }
+        card.getChildren().addAll(head, valueLabel,
+                Charts.sparkline(inverted, sparkColor, 120, 40), Ui.caption(footer));
+        return card;
+    }
+
+    private final javafx.scene.layout.StackPane liveChipHolder = new javafx.scene.layout.StackPane();
+
+    private GlassCard streamCard() {
+        fillStream();
+        setStreamLive(true);
+        GlassCard card = GlassCard.titledWith("Event stream",
+                "wazuh-alerts-* · Windows Security + Sysmon", liveChipHolder, stream);
+        card.flex(2, 640);
+        return card;
+    }
+
+    /** Swaps the Live chip for a paused one; the stream rows are mock data. */
+    private void setStreamLive(boolean live) {
+        liveChipHolder.getChildren().setAll(live
+                ? Chip.withLeading(Ui.liveDot(Theme.GREEN), "Live", Chip.Tone.GREEN)
+                : Chip.badge("Paused", Chip.Tone.GREY));
+    }
+
+    private void fillStream() {
+        stream.getChildren().removeIf(node -> node.getStyleClass().contains("data-table-row"));
+        boolean first = true;
+        for (String[] row : Services.wazuh().streamRows()) {
+            if (!matches(row)) {
+                continue;
+            }
+            int level = Integer.parseInt(row[1].substring(1));
+            Button triage = Ui.quiet("Triage");
+            triage.setTooltip(Ui.tip("Open " + row[2] + " at " + row[0] + " in the investigation view"));
+            stream.row(
+                    Ui.mono(row[0], "small"),
+                    Chip.badge(row[1], level >= 10 ? Chip.Tone.RED : level >= 8 ? Chip.Tone.AMBER
+                            : level >= 5 ? Chip.Tone.BLUE : Chip.Tone.GREY),
+                    Ui.mono(row[2], "small"),
+                    Ui.lbl(row[3], "small"),
+                    Ui.row(8, Ui.initials(row[5], Ui.risk(level * 8)), Ui.lbl(row[4], "small", "t-blue")),
+                    Ui.mono(row[6], "small"),
+                    triage);
+            if (first) {
+                first = false;
+            }
+        }
+    }
+
+    private boolean matches(String[] row) {
+        return switch (filter) {
+            case "All" -> true;
+            case "Level ≥ 10" -> Integer.parseInt(row[1].substring(1)) >= 10;
+            default -> filter.equals(row[2]);
+        };
+    }
+
+    private VBox rightColumn() {
+        List<Charts.Bar> bars = new ArrayList<>();
+        Color[] colors = {Theme.PRIMARY, Theme.VIOLET, Theme.RED, Theme.TEAL};
+        List<String[]> volumes = Services.wazuh().eventsById();
+        for (int i = 0; i < volumes.size(); i++) {
+            bars.add(new Charts.Bar(volumes.get(i)[0], Double.parseDouble(volumes.get(i)[1]),
+                    colors[i % colors.length]));
+        }
+        GlassCard byId = GlassCard.titled("Events by ID · today", null, Charts.hBars(bars, 150));
+
+        GlassCard window = GlassCard.titled("Attack window", "from Kali · " + Lab.KALI_IP,
+                Ui.wrapped("Password spray " + Lab.T_SPRAY.substring(0, 5)
+                        + " · Kerberoasting " + Lab.T_KERBEROAST.substring(0, 5)
+                        + " · AS-REP roasting " + Lab.T_ASREP.substring(0, 5), 320, "code-block"));
+
+        VBox column = Ui.col(18, byId, window);
+        FlexRow.setFlex(column, 1, 320);
+        return column;
+    }
+}

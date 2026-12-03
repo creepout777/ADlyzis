@@ -28,6 +28,24 @@ public class MockSimulationService implements SimulationService {
     }
 
     @Override
+    public List<String[]> techniques() {
+        return List.of(
+                new String[]{"Password spraying", "T1110.003", "1 password × 52 accounts", Lab.T_SPRAY},
+                new String[]{"Kerberoasting", "T1558.003", "TGS for svc-sql (RC4)", Lab.T_KERBEROAST},
+                new String[]{"AS-REP roasting", "T1558.004", "Accounts without pre-auth", Lab.T_ASREP},
+                new String[]{"Unusual hour / machine", "T1078", "m.ouali on WS03", Lab.T_UNUSUAL_HOUR});
+    }
+
+    @Override
+    public List<String[]> normalActivity() {
+        return List.of(
+                new String[]{"Simulated users", "60"},
+                new String[]{"Logons / day", "~ 1 900"},
+                new String[]{"Working hours", "08:00–18:00"},
+                new String[]{"Script", "normal-activity.ps1"});
+    }
+
+    @Override
     public List<String[]> scenarios() {
         return List.of(
                 new String[]{"Password spray", "18 accounts, one password, 9 s", "T1110.003", "ready"},

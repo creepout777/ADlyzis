@@ -80,6 +80,37 @@ public class MockWazuhService implements WazuhService {
     }
 
     @Override
+    public List<String[]> streamRows() {
+        return List.of(
+                new String[]{"10:20:41", "L12", "4769", "Kerberos TGS \u00b7 RC4 (0x17)",
+                        "svc-sql", "SS", "DC01"},
+                new String[]{"10:02:19", "L10", "4625", "Failed logon \u00d758 \u00b7 1 source",
+                        "many accounts", "MA", "DC01"},
+                new String[]{"09:58:02", "L5", "4624", "Network logon", "john.doe", "JD", "WS02"},
+                new String[]{"09:57:40", "L3", "4624", "Interactive logon", "a.benali", "AB", "WS01"},
+                new String[]{"09:55:12", "L3", "4769", "Kerberos TGS \u00b7 AES", "k.idrissi", "KI", "DC01"},
+                new String[]{"02:13:08", "L8", "4624", "Logon at unusual hour", "m.ouali", "MO", "WS03"});
+    }
+
+    @Override
+    public List<String[]> eventsById() {
+        return List.of(
+                new String[]{"4624 successful logon", "3120"},
+                new String[]{"4769 Kerberos ticket", "1840"},
+                new String[]{"4625 failed logon", "212"},
+                new String[]{"Sysmon (all)", "5410"});
+    }
+
+    @Override
+    public List<String[]> streamKpis() {
+        return List.of(
+                new String[]{"Events / hour", "1 240", "", "Wazuh \u00b7 4 agents"},
+                new String[]{"High level (\u2265 10)", "3", "+2", "last hour"},
+                new String[]{"Accounts involved", "9", "", "last hour"},
+                new String[]{"Ingestion lag", "1.4 s", "healthy", "Wazuh indexer \u2192 Sentinel"});
+    }
+
+    @Override
     public double[] eventsPerHour() {
         return new double[]{120, 148, 180, 210, 262, 330, 420, 352, 398, 436};
     }

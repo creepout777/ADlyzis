@@ -25,6 +25,16 @@ public interface AdGraphService {
     /** Groups as {name, members, tier} rows. */
     List<String[]> groups();
 
+    /**
+     * Relationship Explorer rows as
+     * {source, relationship, target, since, evidence}, where evidence is
+     * observed, theoretical or new.
+     */
+    List<String[]> relationshipQuery();
+
+    /** Edge types in the domain as {type, count} rows. */
+    List<String[]> edgeTypeCounts();
+
     int totalObjects();
 
     int identityCount();

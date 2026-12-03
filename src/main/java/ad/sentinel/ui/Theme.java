@@ -42,6 +42,7 @@ public final class Theme {
     public static final Color GREEN_TEXT = Color.web("#0B6B43");
     public static final Color VIOLET = Color.web("#6B4FD8");
     public static final Color TEAL = Color.web("#0E8A9A");
+    public static final Color GREY_MID = Color.web("#8A90A8");
     public static final Color NAVY = Color.web("#141A3A");
     public static final Color BRAND_BLUE = Color.web("#2F5BEA");
     public static final Color BRAND_VIOLET = Color.web("#7A5AF8");

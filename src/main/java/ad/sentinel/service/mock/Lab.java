@@ -16,6 +16,7 @@ public final class Lab {
     public static final String DC = "DC01";
     public static final String DC_IP = "192.168.100.10";
     public static final String KALI_IP = "192.168.100.50";
+    public static final String SUBNET = "192.168.100.0/24";
     public static final String SYNC_TIME = "12:42:08";
 
     /* ---- counts ---- */

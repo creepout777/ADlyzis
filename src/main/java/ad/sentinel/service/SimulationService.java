@@ -11,4 +11,12 @@ public interface SimulationService {
 
     /** Scenarios that can be launched from the lab screen. */
     List<String[]> scenarios();
+
+    /**
+     * The four scripted techniques as {name, technique, detail, ran at}.
+     */
+    List<String[]> techniques();
+
+    /** The background traffic generator as {label, value} rows. */
+    List<String[]> normalActivity();
 }

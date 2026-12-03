@@ -610,3 +610,15 @@
 
 /* selected row in a list that drives a side panel */
 .row-selected { -fx-background-color: rgba(229, 238, 252, 0.9); -fx-background-radius: 10; }
+
+/* Lab-safety banner (Attack Simulation, Identity Deception Lab). */
+.banner {
+    -fx-font-size: 13px;
+    -fx-text-fill: -s-amber-text;
+    -fx-background-color: rgba(255,255,255,.58), rgba(180,95,6,.08);
+    -fx-background-insets: 0, 0;
+    -fx-background-radius: 14;
+    -fx-border-color: rgba(180,95,6,.22);
+    -fx-border-radius: 14;
+    -fx-padding: 10 14 10 14;
+}

@@ -25,7 +25,18 @@ public class Navigator {
     private final ObjectProperty<Route> current = new SimpleObjectProperty<>();
     private boolean transitioning;
 
+    /** The navigator of the running window, so a screen can link to another. */
+    private static Navigator active;
+
+    /** Sends the running window to {@code route}; no-op before the shell starts. */
+    public static void open(Route route) {
+        if (active != null) {
+            active.go(route);
+        }
+    }
+
     public Navigator(StackPane host) {
+        active = this;
         this.host = host;
     }
 
