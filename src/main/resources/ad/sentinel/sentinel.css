@@ -58,7 +58,7 @@
     -s-glass-shadow: rgba(60, 80, 160, 0.10);
 
     /* ---- base ----------------------------------------------------- */
-    -fx-font-family: "Plus Jakarta Sans";
+    -fx-font-family: "Inter";
     -fx-font-size: 13px;
     -fx-text-fill: -s-text;
     -fx-background-color: -s-bg-2;
@@ -81,15 +81,15 @@
 .t-blue   { -fx-text-fill: -s-primary-ink; }
 .t-white  { -fx-text-fill: #FFFFFF; }
 
-.page-title    { -fx-font-size: 26px; -fx-font-family: "Plus Jakarta Sans ExtraBold"; -fx-font-weight: normal; }
+.page-title    { -fx-font-size: 26px; -fx-font-family: "Inter ExtraBold"; -fx-font-weight: normal; }
 .page-subtitle { -fx-font-size: 13px; -fx-text-fill: -s-muted; }
 .card-title    { -fx-font-size: 15px; -fx-font-weight: bold; }
-.card-eyebrow  { -fx-font-size: 12px; -fx-font-family: "Plus Jakarta Sans Medium"; -fx-font-weight: normal; -fx-text-fill: -s-muted; }
+.card-eyebrow  { -fx-font-size: 12px; -fx-font-family: "Inter Medium"; -fx-font-weight: normal; -fx-text-fill: -s-muted; }
 .small         { -fx-font-size: 12px; }
 .tiny          { -fx-font-size: 11px; }
 .strong        { -fx-font-weight: bold; }
 .kpi-value     { -fx-font-size: 30px; -fx-font-weight: bold; }
-.kpi-label     { -fx-font-size: 12px; -fx-font-family: "Plus Jakarta Sans Medium"; -fx-font-weight: normal; -fx-text-fill: -s-muted; }
+.kpi-label     { -fx-font-size: 12px; -fx-font-family: "Inter Medium"; -fx-font-weight: normal; -fx-text-fill: -s-muted; }
 
 .link {
     -fx-text-fill: -s-primary-ink;
@@ -180,7 +180,7 @@
     -fx-background-radius: 11, 10;
     -fx-padding: 7 10 7 10;
     -fx-text-fill: -s-text;
-    -fx-font-family: "Plus Jakarta Sans SemiBold"; -fx-font-weight: normal;
+    -fx-font-family: "Inter SemiBold"; -fx-font-weight: normal;
     -fx-effect: dropshadow(gaussian, rgba(38, 58, 140, 0.12), 14, 0.0, 0, 4);
 }
 .nav-item-active:hover { -fx-background-color: -s-border, #FFFFFF; }
@@ -246,7 +246,7 @@
     -fx-background-radius: 12;
     -fx-text-fill: #FFFFFF;
     -fx-font-size: 13px;
-    -fx-font-family: "Plus Jakarta Sans SemiBold"; -fx-font-weight: normal;
+    -fx-font-family: "Inter SemiBold"; -fx-font-weight: normal;
     -fx-padding: 11 16 11 16;
     -fx-cursor: hand;
     -fx-effect: dropshadow(gaussian, rgba(21, 101, 192, 0.35), 20, 0.0, 0, 8);
@@ -260,7 +260,7 @@
     -fx-background-radius: 10;
     -fx-text-fill: #FFFFFF;
     -fx-font-size: 15px;
-    -fx-font-family: "Plus Jakarta Sans SemiBold"; -fx-font-weight: normal;
+    -fx-font-family: "Inter SemiBold"; -fx-font-weight: normal;
     -fx-padding: 14;
     -fx-cursor: hand;
     -fx-effect: dropshadow(gaussian, rgba(21, 101, 192, 0.35), 24, 0.0, 0, 10);
@@ -275,7 +275,7 @@
     -fx-background-radius: 10, 9;
     -fx-text-fill: -s-primary-ink;
     -fx-font-size: 14px;
-    -fx-font-family: "Plus Jakarta Sans SemiBold"; -fx-font-weight: normal;
+    -fx-font-family: "Inter SemiBold"; -fx-font-weight: normal;
     -fx-padding: 12;
     -fx-cursor: hand;
 }
@@ -288,7 +288,7 @@
     -fx-background-radius: 10, 9;
     -fx-text-fill: -s-text;
     -fx-font-size: 14px;
-    -fx-font-family: "Plus Jakarta Sans SemiBold"; -fx-font-weight: normal;
+    -fx-font-family: "Inter SemiBold"; -fx-font-weight: normal;
     -fx-padding: 12;
     -fx-cursor: hand;
 }
@@ -301,7 +301,7 @@
     -fx-background-radius: 12, 11;
     -fx-text-fill: -s-text-soft;
     -fx-font-size: 13px;
-    -fx-font-family: "Plus Jakarta Sans SemiBold"; -fx-font-weight: normal;
+    -fx-font-family: "Inter SemiBold"; -fx-font-weight: normal;
     -fx-padding: 10 14 10 14;
     -fx-cursor: hand;
 }
@@ -340,7 +340,7 @@
     -fx-text-fill: -s-text;
     -fx-prompt-text-fill: -s-faint;
 }
-.field-label { -fx-font-size: 14px; -fx-font-family: "Plus Jakarta Sans Medium"; -fx-font-weight: normal; -fx-text-fill: -s-text; }
+.field-label { -fx-font-size: 14px; -fx-font-family: "Inter Medium"; -fx-font-weight: normal; -fx-text-fill: -s-text; }
 
 .check-box { -fx-text-fill: -s-text-soft; -fx-font-size: 13px; }
 .check-box .box {
@@ -354,7 +354,7 @@
 .check-box:focused .box   { -fx-background-color: -s-primary-dark, #FFFFFF; }
 
 /* -------------------------------------------------------------- chips */
-.chip        { -fx-background-radius: 20; -fx-padding: 3 9 3 9; -fx-font-size: 11px; -fx-font-family: "Plus Jakarta Sans SemiBold"; -fx-font-weight: normal; }
+.chip        { -fx-background-radius: 20; -fx-padding: 3 9 3 9; -fx-font-size: 11px; -fx-font-family: "Inter SemiBold"; -fx-font-weight: normal; }
 .chip-red    { -fx-background-color: -s-chip-red-o,    -s-chip-red-b;    -fx-background-insets: 0, 1; -fx-background-radius: 20, 19; -fx-text-fill: -s-chip-red-t; }
 .chip-amber  { -fx-background-color: -s-chip-amber-o,  -s-chip-amber-b;  -fx-background-insets: 0, 1; -fx-background-radius: 20, 19; -fx-text-fill: -s-chip-amber-t; }
 .chip-green  { -fx-background-color: -s-chip-green-o,  -s-chip-green-b;  -fx-background-insets: 0, 1; -fx-background-radius: 20, 19; -fx-text-fill: -s-chip-green-t; }
@@ -367,7 +367,7 @@
     -fx-background-radius: 8;
     -fx-padding: 2 7 2 7;
     -fx-font-size: 11px;
-    -fx-font-family: "Plus Jakarta Sans SemiBold"; -fx-font-weight: normal;
+    -fx-font-family: "Inter SemiBold"; -fx-font-weight: normal;
     -fx-text-fill: -s-text-soft;
 }
 
@@ -453,9 +453,9 @@
 .signin-title { -fx-font-size: 28px; -fx-font-weight: bold; }
 .signin-claim { -fx-font-size: 32px; -fx-font-weight: bold; -fx-text-fill: -s-primary-ink; }
 .signin-foot  { -fx-font-size: 12px; -fx-text-fill: -s-text-soft; }
-.wordmark     { -fx-font-size: 19px; -fx-font-family: "Plus Jakarta Sans ExtraBold"; -fx-font-weight: normal; }
+.wordmark     { -fx-font-size: 19px; -fx-font-family: "Inter ExtraBold"; -fx-font-weight: normal; }
 .divider-line { -fx-background-color: rgba(31, 36, 64, 0.14); -fx-min-height: 1; -fx-pref-height: 1; -fx-max-height: 1; }
-.error-text   { -fx-font-size: 12px; -fx-font-family: "Plus Jakarta Sans SemiBold"; -fx-font-weight: normal; -fx-text-fill: -s-red-text; }
+.error-text   { -fx-font-size: 12px; -fx-font-family: "Inter SemiBold"; -fx-font-weight: normal; -fx-text-fill: -s-red-text; }
 
 /* ------------------------------------------------------- loading page */
 .splash-mark {
@@ -463,7 +463,7 @@
     -fx-background-radius: 32;
     -fx-effect: dropshadow(gaussian, rgba(47, 91, 234, 0.35), 50, 0.0, 0, 24);
 }
-.splash-wordmark { -fx-font-size: 36px; -fx-font-family: "Plus Jakarta Sans ExtraBold"; -fx-font-weight: normal; }
+.splash-wordmark { -fx-font-size: 36px; -fx-font-family: "Inter ExtraBold"; -fx-font-weight: normal; }
 .splash-step     { -fx-font-size: 12px; -fx-text-fill: -s-muted; }
 
 /* ---------------------------------------------------- placeholder page */
@@ -489,7 +489,7 @@
     -fx-background-radius: 11, 10;
     -fx-effect: dropshadow(gaussian, rgba(38, 58, 140, 0.12), 14, 0.0, 0, 4);
 }
-.nav-item-selected { -fx-text-fill: -s-text; -fx-font-family: "Plus Jakarta Sans SemiBold"; -fx-font-weight: normal; }
+.nav-item-selected { -fx-text-fill: -s-text; -fx-font-family: "Inter SemiBold"; -fx-font-weight: normal; }
 .nav-item-selected:hover { -fx-background-color: transparent; }
 .nav-scroll, .nav-scroll > .viewport,
 .content-scroll, .content-scroll > .viewport { -fx-background-color: transparent; }
@@ -500,7 +500,7 @@
     -fx-background-radius: 11;
     -fx-text-fill: #FFFFFF;
     -fx-font-size: 12px;
-    -fx-font-family: "Plus Jakarta Sans SemiBold"; -fx-font-weight: normal;
+    -fx-font-family: "Inter SemiBold"; -fx-font-weight: normal;
     -fx-padding: 10 14 10 14;
     -fx-cursor: hand;
     -fx-effect: dropshadow(gaussian, rgba(21, 101, 192, 0.28), 18, 0.0, 0, 8);
@@ -516,7 +516,7 @@
     -fx-background-radius: 11, 10;
     -fx-text-fill: -s-text;
     -fx-font-size: 12px;
-    -fx-font-family: "Plus Jakarta Sans SemiBold"; -fx-font-weight: normal;
+    -fx-font-family: "Inter SemiBold"; -fx-font-weight: normal;
     -fx-padding: 7 11 7 11;
     -fx-cursor: hand;
 }
@@ -536,7 +536,7 @@
     -fx-background-radius: 8, 7;
     -fx-padding: 2 8 2 8;
     -fx-font-size: 11px;
-    -fx-font-family: "Plus Jakarta Sans SemiBold"; -fx-font-weight: normal;
+    -fx-font-family: "Inter SemiBold"; -fx-font-weight: normal;
 }
 
 .axis-label { -fx-font-size: 10px; -fx-text-fill: -s-muted; }
@@ -555,7 +555,7 @@
     -fx-background-radius: 9;
     -fx-text-fill: -s-muted;
     -fx-font-size: 11px;
-    -fx-font-family: "Plus Jakarta Sans SemiBold"; -fx-font-weight: normal;
+    -fx-font-family: "Inter SemiBold"; -fx-font-weight: normal;
     -fx-padding: 5 10 5 10;
     -fx-cursor: hand;
 }
@@ -625,7 +625,7 @@
 
 .small-bold {
     -fx-font-size: 12px;
-    -fx-font-family: "Plus Jakarta Sans SemiBold";
+    -fx-font-family: "Inter SemiBold";
     -fx-font-weight: normal;
     -fx-text-fill: -s-text;
 }

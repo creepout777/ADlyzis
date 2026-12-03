@@ -17,10 +17,11 @@ public final class Theme {
     public static final Color BG_1 = Color.web("#EAF1FF");
     public static final Color BG_2 = Color.web("#F1EEFF");
     public static final Color BG_3 = Color.web("#FCF1F7");
-    public static final Color BLOB_BLUE = Color.web("#BCD3FF");
-    public static final Color BLOB_VIOLET = Color.web("#E1D6FF");
-    public static final Color BLOB_PINK = Color.web("#FFD9E6");
-    public static final Color GRID_LINE = Color.rgb(70, 90, 170, 0.06);
+    public static final Color BLOB_BLUE = Color.web("#9DB8FF");
+    public static final Color BLOB_VIOLET = Color.web("#CBB4FF");
+    public static final Color BLOB_PINK = Color.web("#FFB9D6");
+    public static final Color BLOB_CYAN = Color.web("#9FE3F0");
+    public static final Color GRID_LINE = Color.rgb(70, 90, 170, 0.16);
 
     /* ---- text ---- */
     public static final Color TEXT = Color.web("#1F2440");
@@ -56,13 +57,13 @@ public final class Theme {
     public static final Color WHITE = Color.WHITE;
 
     /** UI font family, or a system fallback when the bundled file is missing. */
-    public static String uiFont = "Plus Jakarta Sans";
+    public static String uiFont = "Inter";
     /** Monospace family for IDs, times, event IDs and hashes. */
     public static String monoFont = "JetBrains Mono";
 
     private static final String[] UI_FACES = {
-            "PlusJakartaSans-Regular", "PlusJakartaSans-Medium", "PlusJakartaSans-SemiBold",
-            "PlusJakartaSans-Bold", "PlusJakartaSans-ExtraBold"
+            "Inter-Regular", "Inter-Medium", "Inter-SemiBold",
+            "Inter-Bold", "Inter-ExtraBold"
     };
     private static final String[] MONO_FACES = {
             "JetBrainsMono-Regular", "JetBrainsMono-Medium", "JetBrainsMono-SemiBold", "JetBrainsMono-Bold"

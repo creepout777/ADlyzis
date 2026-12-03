@@ -29,9 +29,11 @@ public class FrostBackground extends Pane {
     private static Image gridTile;
 
     private final Rectangle grid = new Rectangle();
-    private final Circle blue = blob(Theme.BLOB_BLUE, 390, 0.75);
-    private final Circle violet = blob(Theme.BLOB_VIOLET, 430, 0.9);
-    private final Circle pink = blob(Theme.BLOB_PINK, 310, 0.8);
+    /* aurora: four soft colour fields for the translucent glass cards to sit over */
+    private final Circle blue = blob(Theme.BLOB_BLUE, 440, 0.85);
+    private final Circle violet = blob(Theme.BLOB_VIOLET, 460, 0.9);
+    private final Circle pink = blob(Theme.BLOB_PINK, 360, 0.85);
+    private final Circle cyan = blob(Theme.BLOB_CYAN, 330, 0.75);
     private final Rectangle clip = new Rectangle();
 
     public FrostBackground() {
@@ -39,10 +41,10 @@ public class FrostBackground extends Pane {
         setMinSize(0, 0);
         setMouseTransparent(true);
 
-        grid.setFill(new ImagePattern(gridTile(), 0, 0, 72, 72, false));
+        grid.setFill(new ImagePattern(gridTile(), 0, 0, 28, 28, false));
         grid.setMouseTransparent(true);
 
-        getChildren().addAll(blue, violet, pink, grid);
+        getChildren().addAll(blue, violet, pink, cyan, grid);
         setClip(clip);
 
         widthProperty().addListener((o, a, b) -> relayout());
@@ -51,6 +53,7 @@ public class FrostBackground extends Pane {
         Motion.drift(blue, 140, 90, 1.0, 1.18, 26);
         Motion.drift(violet, -160, -70, 1.1, 0.92, 30);
         Motion.drift(pink, 90, -120, 1.0, 1.0, 22);
+        Motion.drift(cyan, -110, 80, 1.0, 1.0, 34);
     }
 
     private void relayout() {
@@ -63,17 +66,17 @@ public class FrostBackground extends Pane {
         place(blue, -0.12, -0.18);
         place(violet, 0.55, 0.30);
         place(pink, 0.20, 0.62);
+        place(cyan, 0.78, -0.12);
     }
 
+    /** A 28 px tile with one soft dot: a quiet dot field instead of hard grid lines. */
     private static Image gridTile() {
         if (gridTile == null) {
-            Canvas canvas = new Canvas(72, 72);
+            Canvas canvas = new Canvas(28, 28);
             var g = canvas.getGraphicsContext2D();
-            g.setStroke(Theme.GRID_LINE);
-            g.setLineWidth(1);
-            g.strokeLine(0.5, 0, 0.5, 72);
-            g.strokeLine(0, 0.5, 72, 0.5);
-            WritableImage image = new WritableImage(72, 72);
+            g.setFill(Theme.GRID_LINE);
+            g.fillOval(13, 13, 2, 2);
+            WritableImage image = new WritableImage(28, 28);
             var params = new javafx.scene.SnapshotParameters();
             params.setFill(Color.TRANSPARENT);
             gridTile = canvas.snapshot(params, image);

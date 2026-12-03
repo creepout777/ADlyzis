@@ -71,12 +71,11 @@ public class LoadingScreen extends StackPane {
         track.setMaxWidth(320);
         track.setAccessibleText("Loading");
 
-        List<StepLine> steps = List.of(
-                new StepLine("Signed in as LAB\\soc.analyst"),
-                new StepLine("Connected to Wazuh manager"),
-                new StepLine("Loading AD graph · " + Lab.DOMAIN + " · " + Lab.AD_OBJECTS + " objects"));
-        VBox stepList = new VBox(6);
-        steps.forEach(step -> stepList.getChildren().add(step.node()));
+        /* one status line that changes, instead of a stack of three */
+        String[] messages = {"Signing in as LAB\soc.analyst",
+                "Connecting to Wazuh manager",
+                "Loading AD graph · " + Lab.DOMAIN + " · " + Lab.AD_OBJECTS + " objects"};
+        javafx.scene.control.Label status = Ui.lbl(messages[0], "small", "t-muted");
 
         Hyperlink skip = new Hyperlink("Skip to Command Center →");
         skip.getStyleClass().add("link");
@@ -85,8 +84,7 @@ public class LoadingScreen extends StackPane {
            stretched across the window by the StackPane, so a plain column of the bar
            and the step lines ends up pinned to the left edge. Both the block and the
            column that holds it are pinned to their own width instead. */
-        stepList.setAlignment(Pos.CENTER_LEFT);
-        VBox progressBlock = Ui.col(12, track, stepList);
+        VBox progressBlock = Ui.col(12, track, status);
         progressBlock.setAlignment(Pos.CENTER);
         progressBlock.setMaxWidth(Region.USE_PREF_SIZE);
 
@@ -100,7 +98,7 @@ public class LoadingScreen extends StackPane {
         skip.setOnAction(e -> finish.run());
 
         if (Motion.reduced()) {
-            steps.forEach(StepLine::markDone);
+            status.setText(messages[messages.length - 1]);
             PauseTransition hold = new PauseTransition(Duration.millis(500));
             hold.setOnFinished(e -> finish.run());
             hold.play();
@@ -117,33 +115,11 @@ public class LoadingScreen extends StackPane {
         progress.setOnFinished(e -> finish.run());
         progress.play();
 
-        for (int i = 0; i < steps.size(); i++) {
-            StepLine step = steps.get(i);
-            PauseTransition tick = new PauseTransition(Duration.seconds(0.5 + i * 0.7));
-            tick.setOnFinished(e -> step.markDone());
+        for (int i = 1; i < messages.length; i++) {
+            String message = messages[i];
+            PauseTransition tick = new PauseTransition(Duration.seconds(0.8 * i));
+            tick.setOnFinished(e -> status.setText(message));
             tick.play();
-        }
-    }
-
-    /** One status line: a grey dot that turns green, or blinks while in progress. */
-    private static final class StepLine {
-        private final Circle dot = new Circle(4, Theme.PRIMARY);
-        private final HBox node;
-        private final javafx.animation.Animation pulse;
-
-        StepLine(String text) {
-            node = Ui.row(8, dot, Ui.lbl(text, "splash-step"));
-            pulse = Motion.blink(dot);
-        }
-
-        HBox node() {
-            return node;
-        }
-
-        void markDone() {
-            Motion.stopAmbient(pulse);
-            dot.setFill(Theme.GREEN);
-            dot.setOpacity(1);
         }
     }
 }
