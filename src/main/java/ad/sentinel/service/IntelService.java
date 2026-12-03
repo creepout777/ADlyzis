@@ -16,4 +16,10 @@ public interface IntelService {
     List<ChatTurn> transcript();
 
     List<String> suggestedQuestions();
+
+    /** Guardrails shown next to the assistant, as {label, value} rows. */
+    List<String[]> guardrails();
+
+    /** The suggested action the assistant offers, as {title, body}. */
+    String[] suggestedAction();
 }

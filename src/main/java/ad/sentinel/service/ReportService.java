@@ -9,6 +9,9 @@ public interface ReportService {
 
     List<Report> reports();
 
-    /** Templates as {name, detail, sections} rows. */
+    /** Templates as {name, detail, formats} rows. */
     List<String[]> templates();
+
+    /** Scheduled reports as {report, schedule, recipients, last sent, active} rows. */
+    List<String[]> scheduled();
 }

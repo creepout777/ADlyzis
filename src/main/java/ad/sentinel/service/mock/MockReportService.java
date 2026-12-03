@@ -33,13 +33,18 @@ public class MockReportService implements ReportService {
     @Override
     public List<String[]> templates() {
         return List.of(
-                new String[]{"Daily SOC summary", "detections, incidents and paths of the last 24 h",
-                        "4 sections"},
-                new String[]{"Incident report", "one case with its story, timeline and evidence",
-                        "6 sections"},
-                new String[]{"Detection quality", "model against the custom Wazuh rules", "4 sections"},
-                new String[]{"Attack simulation", "the scripted runs and what each engine caught",
-                        "3 sections"},
-                new String[]{"Hardening evidence", "service accounts, pre-auth and lockout", "3 sections"});
+                new String[]{"Executive posture · weekly", "Risk trend, top paths, incidents", "PDF"},
+                new String[]{"Incident report", "Attack story, evidence, actions", "PDF"},
+                new String[]{"AD hygiene", "Attack surface findings and fixes", "PDF · CSV"},
+                new String[]{"Detection coverage", "MITRE matrix and test results", "PDF"});
+    }
+
+    @Override
+    public List<String[]> scheduled() {
+        return List.of(
+                new String[]{"Executive posture", "Every Monday 08:00", "ciso@lab.local",
+                        "1 Dec", "yes"},
+                new String[]{"AD hygiene", "1st of month", "it-ops@lab.local", "1 Dec", "yes"},
+                new String[]{"Detection coverage", "Every Friday", "soc@lab.local", "28 Nov", "no"});
     }
 }

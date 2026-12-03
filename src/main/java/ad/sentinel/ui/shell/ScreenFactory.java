@@ -1,5 +1,6 @@
 package ad.sentinel.ui.shell;
 
+import ad.sentinel.ui.screens.command.CommandCenterScreen;
 import ad.sentinel.ui.screens.command.LiveThreatMonitorScreen;
 import ad.sentinel.ui.screens.detection.BehaviorAnalyticsScreen;
 import ad.sentinel.ui.screens.detection.DetectionEngineScreen;
@@ -17,11 +18,13 @@ import ad.sentinel.ui.screens.investigation.AttackStoryScreen;
 import ad.sentinel.ui.screens.investigation.EvidenceVaultScreen;
 import ad.sentinel.ui.screens.investigation.ForensicTimelineScreen;
 import ad.sentinel.ui.screens.investigation.IncidentsScreen;
+import ad.sentinel.ui.screens.intel.AiAssistantScreen;
 import ad.sentinel.ui.screens.intel.DetectionCoverageScreen;
 import ad.sentinel.ui.screens.intel.MitreAttackExplorerScreen;
 import ad.sentinel.ui.screens.lab.AttackSimulationScreen;
 import ad.sentinel.ui.screens.lab.PrivilegeDriftObservatoryScreen;
 import ad.sentinel.ui.screens.management.DataSourcesScreen;
+import ad.sentinel.ui.screens.management.ReportsScreen;
 import ad.sentinel.ui.screens.management.SensorManagementScreen;
 import ad.sentinel.ui.screens.management.SettingsRbacScreen;
 
@@ -33,6 +36,7 @@ public final class ScreenFactory {
 
     public static Screen create(Route route) {
         return switch (route) {
+            case COMMAND_CENTER -> new CommandCenterScreen();
             case LIVE_THREAT_MONITOR -> new LiveThreatMonitorScreen();
             case AD_UNIVERSE -> new AdUniverseScreen();
             case RELATIONSHIP_EXPLORER -> new RelationshipExplorerScreen();
@@ -53,6 +57,8 @@ public final class ScreenFactory {
             case FORENSIC_TIMELINE -> new ForensicTimelineScreen();
             case ATTACK_STORY_RECONSTRUCTION -> new AttackStoryScreen();
             case EVIDENCE_VAULT -> new EvidenceVaultScreen();
+            case AI_INVESTIGATION_ASSISTANT -> new AiAssistantScreen();
+            case REPORTS -> new ReportsScreen();
             case ATTACK_SIMULATION -> new AttackSimulationScreen();
             case DATA_SOURCES -> new DataSourcesScreen();
             case SENSOR_MANAGEMENT -> new SensorManagementScreen();

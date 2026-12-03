@@ -71,10 +71,26 @@ public class MockIntelService implements IntelService {
     @Override
     public List<String> suggestedQuestions() {
         return List.of(
-                "Summarise INC-2026-0017 for a report",
-                "Which identities can reach Domain Admins?",
-                "What would closing the HELPDESK GenericAll change?",
-                "Why was AS-REP roasting missed?",
-                "Compare the model and the Wazuh rules on today's attacks");
+                "Show me all paths to Domain Admins",
+                "What changed in the domain in the last 24 hours?",
+                "Which privileged accounts behave unusually?",
+                "Explain the Kerberoasting detection on svc-sql",
+                "What is the impact of disabling john.doe?");
+    }
+
+    @Override
+    public List<String[]> guardrails() {
+        return List.of(
+                new String[]{"Data scope", "LAB.LOCAL only"},
+                new String[]{"Write actions", "approval required"},
+                new String[]{"Every answer", "cites its events"},
+                new String[]{"Audit", "all prompts logged"});
+    }
+
+    @Override
+    public String[] suggestedAction() {
+        return new String[]{"Suggested action needs your approval",
+                "Remove john.doe from HELPDESK. This closes path P-01 and 2 others. "
+                        + "It may block helpdesk work for this user."};
     }
 }
