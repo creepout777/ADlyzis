@@ -78,6 +78,13 @@ public class CommandCenterScreen extends Screen {
         return row;
     }
 
+    /** The delta pill keeps its full text; the label beside it is what yields. */
+    private static javafx.scene.control.Label pillOf(String text) {
+        var l = Ui.lbl(text, "pill-counter");
+        l.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        return l;
+    }
+
     private GlassCard kpi(String label, String pill, String value, String footer,
                           Color valueColor, Color sparkColor, double[] spark) {
         GlassCard card = new GlassCard(6);
@@ -86,7 +93,7 @@ public class CommandCenterScreen extends Screen {
         var number = Ui.lbl(value, "kpi-value");
         number.setTextFill(valueColor);
         card.getChildren().addAll(
-                Ui.row(8, Ui.lbl(label, "kpi-label"), Ui.grow(), Ui.lbl(pill, "pill-counter")),
+                Ui.row(8, Ui.lbl(label, "kpi-label"), Ui.grow(), pillOf(pill)),
                 number,
                 Charts.sparkline(spark, sparkColor, 120, 40),
                 Ui.caption(footer));

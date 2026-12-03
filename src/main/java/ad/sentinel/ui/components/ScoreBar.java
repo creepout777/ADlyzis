@@ -54,7 +54,12 @@ public final class ScoreBar {
     public static HBox withValue(int score, double barWidth, Color color) {
         var value = Ui.lbl(String.valueOf(score), "score-label");
         value.setTextFill(color);
-        HBox box = new HBox(8, of(score, barWidth, 6, color), value);
+        /* the number is never allowed to shrink to an ellipsis; the bar gives way instead */
+        value.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        var bar = of(score, barWidth, 6, color);
+        HBox.setHgrow(bar, javafx.scene.layout.Priority.SOMETIMES);
+        bar.setMinWidth(20);
+        HBox box = new HBox(8, bar, value);
         box.setAlignment(Pos.CENTER_LEFT);
         return box;
     }

@@ -629,3 +629,7 @@
     -fx-font-weight: normal;
     -fx-text-fill: -s-text;
 }
+
+/* sidebar dropdown headers */
+.nav-group-header { -fx-background-radius: 10; }
+.nav-group-header:hover { -fx-background-color: rgba(255, 255, 255, 0.55); }

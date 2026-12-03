@@ -57,6 +57,13 @@ public final class Ui {
         return lbl(text, "strong");
     }
 
+    /** Small delta counter ("+3 today"); never shrinks, the label next to it does. */
+    public static Label pill(String text) {
+        Label l = lbl(text, "pill-counter");
+        l.setMinWidth(Region.USE_PREF_SIZE);
+        return l;
+    }
+
     public static Label wrapped(String text, double maxWidth, String... styleClasses) {
         Label l = lbl(text, styleClasses);
         l.setWrapText(true);

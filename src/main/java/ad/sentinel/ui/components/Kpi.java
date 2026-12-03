@@ -24,7 +24,7 @@ public final class Kpi {
         GlassCard card = new GlassCard(6);
         card.getStyleClass().remove("card-pad-lg");
         card.getStyleClass().add("kpi-pad");
-        Label pillLabel = pill == null ? null : Ui.lbl(pill, "pill-counter");
+        Label pillLabel = pill == null ? null : Ui.pill(pill);
         card.getChildren().add(pill == null
                 ? Ui.row(8, Ui.lbl(label, "kpi-label"))
                 : Ui.row(8, Ui.lbl(label, "kpi-label"), Ui.grow(), pillLabel));
@@ -49,7 +49,7 @@ public final class Kpi {
         card.getStyleClass().add("kpi-pad");
         card.getChildren().add(pill == null
                 ? Ui.row(8, Ui.lbl(label, "kpi-label"))
-                : Ui.row(8, Ui.lbl(label, "kpi-label"), Ui.grow(), Ui.lbl(pill, "pill-counter")));
+                : Ui.row(8, Ui.lbl(label, "kpi-label"), Ui.grow(), Ui.pill(pill)));
         Label valueLabel = Ui.lbl(value, "kpi-value");
         if (valueColor != null) {
             valueLabel.setTextFill(valueColor);

@@ -34,6 +34,10 @@ public class FrostBackground extends Pane {
     private final Circle violet = blob(Theme.BLOB_VIOLET, 460, 0.9);
     private final Circle pink = blob(Theme.BLOB_PINK, 360, 0.85);
     private final Circle cyan = blob(Theme.BLOB_CYAN, 330, 0.75);
+    /* small touches of the status colours, kept lighter so blue and violet still lead */
+    private final Circle amber = blob(Theme.BLOB_AMBER, 250, 0.6);
+    private final Circle green = blob(Theme.BLOB_GREEN, 240, 0.55);
+    private final Circle red = blob(Theme.BLOB_RED, 220, 0.45);
     private final Rectangle clip = new Rectangle();
 
     public FrostBackground() {
@@ -44,7 +48,7 @@ public class FrostBackground extends Pane {
         grid.setFill(new ImagePattern(gridTile(), 0, 0, 28, 28, false));
         grid.setMouseTransparent(true);
 
-        getChildren().addAll(blue, violet, pink, cyan, grid);
+        getChildren().addAll(blue, violet, pink, cyan, amber, green, red, grid);
         setClip(clip);
 
         widthProperty().addListener((o, a, b) -> relayout());
@@ -54,6 +58,9 @@ public class FrostBackground extends Pane {
         Motion.drift(violet, -160, -70, 1.1, 0.92, 30);
         Motion.drift(pink, 90, -120, 1.0, 1.0, 22);
         Motion.drift(cyan, -110, 80, 1.0, 1.0, 34);
+        Motion.drift(amber, -70, 90, 1.0, 1.0, 38);
+        Motion.drift(green, 80, -70, 1.0, 1.0, 36);
+        Motion.drift(red, -60, -60, 1.0, 1.0, 40);
     }
 
     private void relayout() {
@@ -67,6 +74,9 @@ public class FrostBackground extends Pane {
         place(violet, 0.55, 0.30);
         place(pink, 0.20, 0.62);
         place(cyan, 0.78, -0.12);
+        place(amber, 0.46, 0.80);
+        place(green, 0.02, 0.38);
+        place(red, 0.88, 0.70);
     }
 
     /** A 28 px tile with one soft dot: a quiet dot field instead of hard grid lines. */

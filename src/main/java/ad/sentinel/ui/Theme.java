@@ -21,6 +21,9 @@ public final class Theme {
     public static final Color BLOB_VIOLET = Color.web("#CBB4FF");
     public static final Color BLOB_PINK = Color.web("#FFB9D6");
     public static final Color BLOB_CYAN = Color.web("#9FE3F0");
+    public static final Color BLOB_AMBER = Color.web("#FFD9A0");
+    public static final Color BLOB_GREEN = Color.web("#A8EBC8");
+    public static final Color BLOB_RED = Color.web("#FFB3B8");
     public static final Color GRID_LINE = Color.rgb(70, 90, 170, 0.16);
 
     /* ---- text ---- */

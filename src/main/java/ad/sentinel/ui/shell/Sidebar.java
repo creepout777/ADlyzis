@@ -40,17 +40,20 @@ public class Sidebar extends GlassCard {
     private final Pane itemLayer = new Pane();
     private final VBox groups = new VBox(14);
     private Route active;
+    private final Map<NavGroup, VBox> bodies = new EnumMap<>(NavGroup.class);
+    private final Map<NavGroup, javafx.scene.Node> chevrons = new EnumMap<>(NavGroup.class);
+    private final Map<NavGroup, Boolean> open = new EnumMap<>(NavGroup.class);
 
     public Sidebar(SessionUser user, int incidentBadge, Consumer<Route> onNavigate) {
         super(14);
         getStyleClass().remove("card-pad-lg");
         getStyleClass().add("sidebar");
         /* 236 cut off the longest route names ("Attack Story Reconstruction",
-           "AI Investigation Assistant", "Privilege Drift Observatory"); 268 fits
+           "AI Investigation Assistant", "Privilege Drift Observatory"); 252 fits
            every one of them at the nav font size. */
-        setMinWidth(268);
-        setPrefWidth(268);
-        setMaxWidth(268);
+        setMinWidth(252);
+        setPrefWidth(252);
+        setMaxWidth(252);
 
         getChildren().add(accountButton(user));
 
@@ -61,17 +64,21 @@ public class Sidebar extends GlassCard {
         pill.setVisible(false);
 
         for (NavGroup group : NavGroup.values()) {
-            VBox section = new VBox(1);
-            section.getChildren().add(groupLabel(group));
+            VBox body = new VBox(1);
             for (Route route : Route.values()) {
                 if (route.group() != group) {
                     continue;
                 }
                 Button item = navItem(route, incidentBadge, onNavigate);
                 items.put(route, item);
-                section.getChildren().add(item);
+                body.getChildren().add(item);
             }
+            bodies.put(group, body);
+            VBox section = new VBox(1, groupLabel(group), body);
             groups.getChildren().add(section);
+            /* the sliding pill sits outside the sections, so it follows their height */
+            body.heightProperty().addListener((o, a, b) -> placePill(false));
+            setExpanded(group, group == NavGroup.values()[0], false);
         }
 
         itemLayer.getChildren().addAll(pill, groups);
@@ -144,12 +151,72 @@ public class Sidebar extends GlassCard {
         return stack;
     }
 
+    /** The group heading is a dropdown toggle: click to open it and close the others. */
     private Node groupLabel(NavGroup group) {
+        Node chevron = Icons.icon(Icons.CHEVRON_RIGHT, 12, Theme.FAINT, 2.2);
+        chevrons.put(group, chevron);
         HBox box = new HBox(7, Icons.icon(group.iconPath(), 12, Theme.MUTED, 1.9),
-                Ui.lbl(group.label().toUpperCase(), "nav-group-label"));
+                Ui.lbl(group.label().toUpperCase(), "nav-group-label"), Ui.grow(), chevron);
         box.setAlignment(Pos.CENTER_LEFT);
-        box.setPadding(new Insets(0, 10, 4, 10));
+        box.setPadding(new Insets(6, 10, 6, 10));
+        box.getStyleClass().add("nav-group-header");
+        box.setCursor(javafx.scene.Cursor.HAND);
+        box.setOnMouseClicked(e -> {
+            boolean opening = !open.getOrDefault(group, false);
+            if (opening) {
+                for (NavGroup other : NavGroup.values()) {
+                    if (other != group) {
+                        setExpanded(other, false, true);
+                    }
+                }
+            }
+            setExpanded(group, opening, true);
+        });
         return box;
+    }
+
+    /** Opens or closes one group, sliding the body by its height and turning the chevron. */
+    private void setExpanded(NavGroup group, boolean expand, boolean animate) {
+        if (open.getOrDefault(group, !expand) == expand && animate) {
+            return;
+        }
+        open.put(group, expand);
+        VBox body = bodies.get(group);
+        Node chevron = chevrons.get(group);
+        double full = body.getChildren().size() * ITEM_HEIGHT + Math.max(0, body.getChildren().size() - 1);
+        javafx.scene.shape.Rectangle clip = new javafx.scene.shape.Rectangle();
+        clip.widthProperty().bind(body.widthProperty());
+        clip.heightProperty().bind(body.heightProperty());
+        body.setClip(clip);
+
+        if (!animate || Motion.reduced()) {
+            body.setMinHeight(expand ? Region.USE_COMPUTED_SIZE : 0);
+            body.setPrefHeight(expand ? Region.USE_COMPUTED_SIZE : 0);
+            body.setMaxHeight(expand ? Region.USE_COMPUTED_SIZE : 0);
+            chevron.setRotate(expand ? 90 : 0);
+            return;
+        }
+        body.setMinHeight(0);
+        body.setMaxHeight(Region.USE_PREF_SIZE);
+        double from = expand ? 0 : full;
+        double to = expand ? full : 0;
+        body.setPrefHeight(from);
+        javafx.animation.Timeline t = new javafx.animation.Timeline(
+                new javafx.animation.KeyFrame(javafx.util.Duration.ZERO,
+                        new javafx.animation.KeyValue(body.prefHeightProperty(), from),
+                        new javafx.animation.KeyValue(chevron.rotateProperty(), expand ? 0 : 90)),
+                new javafx.animation.KeyFrame(javafx.util.Duration.millis(240),
+                        new javafx.animation.KeyValue(body.prefHeightProperty(), to,
+                                javafx.animation.Interpolator.EASE_BOTH),
+                        new javafx.animation.KeyValue(chevron.rotateProperty(), expand ? 90 : 0,
+                                javafx.animation.Interpolator.EASE_BOTH)));
+        t.setOnFinished(e -> {
+            if (expand) {
+                body.setPrefHeight(Region.USE_COMPUTED_SIZE);
+                body.setMaxHeight(Region.USE_COMPUTED_SIZE);
+            }
+        });
+        t.play();
     }
 
     private Button navItem(Route route, int incidentBadge, Consumer<Route> onNavigate) {
@@ -186,18 +253,39 @@ public class Sidebar extends GlassCard {
             dots.get(active).setOpacity(0);
         }
         active = route;
+        if (!open.getOrDefault(route.group(), false)) {
+            for (NavGroup other : NavGroup.values()) {
+                setExpanded(other, other == route.group(), true);
+            }
+        }
         Button item = items.get(route);
         item.getStyleClass().add("nav-item-selected");
         dots.get(route).setOpacity(1);
 
+        placePill(true);
+    }
+
+    /** Puts the pill behind the active item; hidden while its group is closed. */
+    private void placePill(boolean animate) {
+        if (active == null) {
+            return;
+        }
         javafx.application.Platform.runLater(() -> {
+            Button item = items.get(active);
+            boolean shown = open.getOrDefault(active.group(), false);
+            if (!shown) {
+                pill.setVisible(false);
+                return;
+            }
             double y = yInLayer(item);
             if (!pill.isVisible()) {
                 pill.setVisible(true);
                 pill.setLayoutY(0);
                 pill.setTranslateY(y);
-            } else {
+            } else if (animate) {
                 Motion.slideTo(pill, y);
+            } else {
+                pill.setTranslateY(y);
             }
         });
     }

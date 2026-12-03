@@ -108,7 +108,7 @@ public class LiveThreatMonitorScreen extends Screen {
                 ? Ui.row(8, Ui.lbl(label, "kpi-label"))
                 : Ui.row(8, Ui.lbl(label, "kpi-label"), Ui.grow(),
                         "healthy".equals(pill) ? Chip.badge(pill, Chip.Tone.GREEN)
-                                : Ui.lbl(pill, "pill-counter"));
+                                : Ui.pill(pill));
         var valueLabel = Ui.lbl(value, "kpi-value");
         if (valueColor != null) {
             valueLabel.setTextFill(valueColor);
