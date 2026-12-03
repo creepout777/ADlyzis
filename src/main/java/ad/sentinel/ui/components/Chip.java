@@ -84,6 +84,12 @@ public final class Chip {
         return box;
     }
 
+    /** Severity badge with its own word capitalised: High, Medium, Low. */
+    public static Label forSeverityBadge(String severity) {
+        return badge(Character.toUpperCase(severity.charAt(0)) + severity.substring(1),
+                forSeverity(severity));
+    }
+
     /** Tone for a severity word: critical/high &rarr; red, medium &rarr; amber, low &rarr; green. */
     public static Tone forSeverity(String severity) {
         return switch (severity.toLowerCase()) {

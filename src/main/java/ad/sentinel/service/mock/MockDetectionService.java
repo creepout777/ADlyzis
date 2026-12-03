@@ -283,6 +283,95 @@ public class MockDetectionService implements DetectionService {
     }
 
     @Override
+    public List<String[]> attackMatrix() {
+        return List.of(
+                new String[]{"Initial Access", "T1078", "Valid Accounts", "covered"},
+                new String[]{"Persistence", "T1098", "Account Manipulation", "covered"},
+                new String[]{"Persistence", "T1136", "Create Account", "covered"},
+                new String[]{"Privilege Escalation", "T1484.001", "Group Policy Modification", "partial"},
+                new String[]{"Privilege Escalation", "T1078.002", "Domain Accounts", "covered"},
+                new String[]{"Defense Evasion", "T1207", "Rogue Domain Controller", "missing"},
+                new String[]{"Defense Evasion", "T1550", "Alternate Auth Material", "partial"},
+                new String[]{"Credential Access", "T1110.003", "Password Spraying", "covered"},
+                new String[]{"Credential Access", "T1558.003", "Kerberoasting", "covered"},
+                new String[]{"Credential Access", "T1558.004", "AS-REP Roasting", "covered"},
+                new String[]{"Credential Access", "T1003.006", "DCSync", "covered"},
+                new String[]{"Credential Access", "T1558.001", "Golden Ticket", "partial"},
+                new String[]{"Discovery", "T1087.002", "Domain Account", "partial"},
+                new String[]{"Discovery", "T1069.002", "Domain Groups", "partial"},
+                new String[]{"Discovery", "T1482", "Domain Trust", "missing"},
+                new String[]{"Lateral Movement", "T1021", "Remote Services", "covered"},
+                new String[]{"Lateral Movement", "T1550.002", "Pass the Hash", "partial"},
+                new String[]{"Lateral Movement", "T1550.003", "Pass the Ticket", "partial"},
+                new String[]{"Lateral Movement", "T1570", "Lateral Tool Transfer", "covered"});
+    }
+
+    @Override
+    public List<String[]> coverageRows() {
+        return List.of(
+                new String[]{"Password Guessing", "T1110.001", "Password spray from one source",
+                        "4625, 4771", "Active", "1 Dec"},
+                new String[]{"Kerberoasting", "T1558.003", "RC4 service ticket",
+                        "4769", "Tested", "2 Dec"},
+                new String[]{"DCSync", "T1003.006", "Replication by non-DC",
+                        "4662", "Active", "28 Nov"},
+                new String[]{"Golden Ticket", "T1558.001", "TGT lifetime anomaly",
+                        "4769, 4624", "Partial", "never"},
+                new String[]{"DCShadow", "T1207", "\u2014",
+                        "DC replication metadata", "Missing", "\u2014"},
+                new String[]{"AS-REP Roasting", "T1558.004", "TGT without pre-auth",
+                        "4768 (to add)", "Partial", "3 Dec"});
+    }
+
+    @Override
+    public List<String[]> logSources() {
+        return List.of(
+                new String[]{"Windows Security \u00b7 DC01", "100"},
+                new String[]{"Windows Security \u00b7 WS01\u2013WS03", "100"},
+                new String[]{"Sysmon \u00b7 all 4 machines", "100"},
+                new String[]{"Kerberos TGT 4768", "0.5"},
+                new String[]{"LDAP query auditing", "0.5"});
+    }
+
+    @Override
+    public List<String> coverageGaps() {
+        return List.of(
+                "T1207 Rogue DC (DCShadow): needs DC replication monitoring.",
+                "T1482 Domain Trust Discovery: needs LDAP query auditing on DCs.");
+    }
+
+    @Override
+    public List<String[]> credentialThreats() {
+        return List.of(
+                new String[]{"Password spraying", "T1110.003", "1",
+                        "4625 bursts from one source · last at 10:02"},
+                new String[]{"Kerberoasting", "T1558.003", "1",
+                        "4769 with RC4 (0x17) · last at 10:20"},
+                new String[]{"AS-REP roasting", "T1558.004", "1",
+                        "4768 with pre-auth type 0 · last at 10:35"},
+                new String[]{"Unusual hour / machine", "T1078", "2",
+                        "4624 off baseline · last at 02:13"});
+    }
+
+    @Override
+    public List<String[]> exposedAccounts() {
+        return List.of(
+                new String[]{"svc-sql", "MSSQLSvc/ws02.lab.local", "RC4 allowed", "12 chars",
+                        "Kerberoastable", "77", "no"},
+                new String[]{"svc-web", "HTTP/ws01.lab.local", "AES only", "28 chars",
+                        "hardened", "18", "yes"},
+                new String[]{"h.tazi", "—", "pre-auth not required", "—",
+                        "AS-REP roastable", "66", "no"});
+    }
+
+    @Override
+    public double[] failedLogonSeries() {
+        return new double[]{
+                2, 1, 3, 2, 1, 2, 4, 3, 2, 1, 2, 3,
+                58, 9, 3, 2, 1, 2, 1, 2, 3, 2, 1, 2};
+    }
+
+    @Override
     public List<String[]> modelFacts() {
         return List.of(
                 new String[]{"Algorithm", "Random Forest"},

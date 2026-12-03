@@ -164,6 +164,45 @@ public class MockAdGraphService implements AdGraphService {
     }
 
     @Override
+    public List<String[]> riskFactors(String identity) {
+        return List.of(
+                new String[]{"New source workstation WS03", "24"},
+                new String[]{"Group change on a privileged path", "21"},
+                new String[]{"Path to Domain Admins (3 hops)", "18"},
+                new String[]{"Off-hours domain controller access", "12"},
+                new String[]{"Password age 23 days", "7"});
+    }
+
+    @Override
+    public List<String[]> compromiseEvidence(String identity) {
+        return List.of(
+                new String[]{"for", "Logon from a workstation never used in 90 days"},
+                new String[]{"for", "Added to HELPDESK 3 minutes later"},
+                new String[]{"for", "TGS burst outside baseline"},
+                new String[]{"against", "MFA satisfied at 08:39"},
+                new String[]{"against", "Same source IP range as usual"},
+                new String[]{"against", "No new process on WS03 in Sysmon"});
+    }
+
+    @Override
+    public List<String[]> machinesUsing(String identity) {
+        return List.of(
+                new String[]{"WS03", "new", "4", "08:41"},
+                new String[]{"WS01", "usual", "212", "yesterday"},
+                new String[]{"WS02", "usual", "38", "12:40"},
+                new String[]{"DC01", "sensitive", "1", "08:49"});
+    }
+
+    @Override
+    public List<String[]> identityFacts(String identity) {
+        return List.of(
+                new String[]{"Password last changed", "23 days ago"},
+                new String[]{"Last authentication", "12:37"},
+                new String[]{"Group memberships", "12"},
+                new String[]{"Privileged relationships", "7"});
+    }
+
+    @Override
     public List<String[]> relationshipQuery() {
         return List.of(
                 new String[]{"HELPDESK", "GenericAll", "svc-backup", "14 Nov", "theoretical"},

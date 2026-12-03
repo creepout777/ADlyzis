@@ -110,6 +110,22 @@ public class MockAttackPathService implements AttackPathService {
     }
 
     @Override
+    public List<String[]> largestDrifts() {
+        return List.of(
+                new String[]{"m.ouali", "68", "+4 groups", "3 weeks", "accidental?"},
+                new String[]{"helpdesk-03", "61", "GenericAll ×6", "2 days", "suspicious"},
+                new String[]{"svc-deploy", "44", "AdminTo WS01", "2 days", "approved"},
+                new String[]{"a.benali", "12", "+1 group", "6 weeks", "approved"});
+    }
+
+    @Override
+    public double[] driftSeries(String identity) {
+        return new double[]{
+                8, 9, 11, 12, 14, 14, 18, 24, 26, 26, 31,
+                38, 41, 44, 48, 52, 52, 58, 61, 64, 68};
+    }
+
+    @Override
     public List<String[]> protectedGroups() {
         return List.of(
                 new String[]{"Domain Admins", "2", "+0", "Tier 0"},

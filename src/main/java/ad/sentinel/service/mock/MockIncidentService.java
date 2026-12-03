@@ -62,6 +62,17 @@ public class MockIncidentService implements IncidentService {
                     "09:05", "INC-2026-0017", "Sentinel", "sealed"));
 
     @Override
+    public String age(String incidentId) {
+        return switch (incidentId) {
+            case "INC-2026-0017" -> "42 min";
+            case "INC-2026-0016" -> "1 h";
+            case "INC-2026-0015" -> "50 min";
+            case "INC-2026-0014" -> "35 min";
+            default -> "8 h";
+        };
+    }
+
+    @Override
     public List<Incident> incidents() {
         return INCIDENTS;
     }

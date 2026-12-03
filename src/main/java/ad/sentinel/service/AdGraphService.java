@@ -25,6 +25,18 @@ public interface AdGraphService {
     /** Groups as {name, members, tier} rows. */
     List<String[]> groups();
 
+    /** Why an identity scores what it does, as {factor, points} rows. */
+    List<String[]> riskFactors(String identity);
+
+    /** Evidence for and against compromise as {side, line} rows. */
+    List<String[]> compromiseEvidence(String identity);
+
+    /** Machines an account was used from, as {host, state, logons, last} rows. */
+    List<String[]> machinesUsing(String identity);
+
+    /** Profile facts for the identity header as {label, value} rows. */
+    List<String[]> identityFacts(String identity);
+
     /**
      * Relationship Explorer rows as
      * {source, relationship, target, since, evidence}, where evidence is

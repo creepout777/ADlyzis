@@ -53,6 +53,31 @@ public interface DetectionService {
     /** The peer group an account is compared with. */
     String peerGroup(String account);
 
+    /**
+     * The AD view of the ATT&CK matrix as {tactic, id, name, coverage} rows,
+     * where coverage is covered, partial or missing.
+     */
+    List<String[]> attackMatrix();
+
+    /** Technique coverage as {technique, id, rule, log source, status, last test} rows. */
+    List<String[]> coverageRows();
+
+    /** Log sources the detections need, as {source, percent} rows. */
+    List<String[]> logSources();
+
+    /** Gaps worth closing next, one sentence each. */
+    List<String> coverageGaps();
+
+    /** Credential-threat tiles as {name, technique, count, detail} rows. */
+    List<String[]> credentialThreats();
+
+    /** Accounts the credential attacks target, as
+     * {account, spn, setting, password length, exposure, risk, hardened} rows. */
+    List<String[]> exposedAccounts();
+
+    /** Failed logons (4625) per 20 minutes today. */
+    double[] failedLogonSeries();
+
     /** Model training facts as {label, value} rows. */
     List<String[]> modelFacts();
 

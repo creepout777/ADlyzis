@@ -35,6 +35,12 @@ public interface AttackPathService {
     /** Totals of {@link #changeList()}: edges added, removed, new Tier 0 paths. */
     int[] changeTotals();
 
+    /** Largest privilege drifts as {identity, index, gained, over, assessment} rows. */
+    List<String[]> largestDrifts();
+
+    /** Drift index of an identity over the last three weeks. */
+    double[] driftSeries(String identity);
+
     /** Protected groups as {group, members, 7-day delta, tier} rows. */
     List<String[]> protectedGroups();
 

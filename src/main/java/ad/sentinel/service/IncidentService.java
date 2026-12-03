@@ -22,4 +22,7 @@ public interface IncidentService {
     List<WazuhEvent> timeline(String incidentId);
 
     List<EvidenceItem> evidence();
+
+    /** How long an incident has been open, as the list shows it. */
+    String age(String incidentId);
 }
