@@ -50,11 +50,11 @@ public class ThreatIntelligenceScreen extends Screen {
 
     private Node kpis() {
         FlexRow row = new FlexRow(18, 18);
-        row.add(Kpi.text("Indicators loaded", null, "40", Ui.caption("local list"), Theme.TEXT), 1, 220);
+        row.add(Kpi.text("Indicators loaded", null, "40", Ui.caption("local list"), Theme.TEXT), 1, 188);
         row.add(Kpi.text("Matches · today", null, "312",
-                Ui.caption("all from Kali"), Theme.RED_TEXT), 1, 220);
+                Ui.caption("all from Kali"), Theme.RED_TEXT), 1, 188);
         row.add(Kpi.text("Techniques tracked", null, "4",
-                Ui.caption("the S5–S6 attacks"), Theme.TEXT), 1, 220);
+                Ui.caption("the S5–S6 attacks"), Theme.TEXT), 1, 188);
         return row;
     }
 

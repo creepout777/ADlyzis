@@ -55,11 +55,11 @@ public class IdentityDeceptionLabScreen extends Screen {
 
         FlexRow row = new FlexRow(18, 18);
         row.add(Kpi.text("Decoys armed", null, String.valueOf(decoys.size()),
-                null, Theme.TEXT), 1, 220);
+                null, Theme.TEXT), 1, 188);
         row.add(Kpi.text("Touches · 30 days", "new", String.valueOf(touches),
-                null, Theme.RED_TEXT), 1, 220);
+                null, Theme.RED_TEXT), 1, 188);
         row.add(Kpi.text("False positives", null, "0",
-                Ui.caption("since deployment"), Theme.GREEN_TEXT), 1, 220);
+                Ui.caption("since deployment"), Theme.GREEN_TEXT), 1, 188);
         return row;
     }
 

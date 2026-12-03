@@ -93,7 +93,7 @@ public class LiveThreatMonitorScreen extends Screen {
             String[] kpi = kpis.get(i);
             GlassCard card = sparkKpi(kpi[0], kpi[1], kpi[2], kpi[3], SPARK_COLORS[i], SPARKS[i],
                     i == 1 ? Theme.RED_DEEP : i == 3 ? Theme.GREEN_TEXT : null);
-            row.add(card, 1, 220);
+            row.add(card, 1, 188);
         }
         return row;
     }
@@ -156,7 +156,7 @@ public class LiveThreatMonitorScreen extends Screen {
                             : level >= 5 ? Chip.Tone.BLUE : Chip.Tone.GREY),
                     Ui.mono(row[2], "small"),
                     Ui.lbl(row[3], "small"),
-                    Ui.row(8, Ui.initials(row[5], Ui.risk(level * 8)), Ui.lbl(row[4], "small", "t-blue")),
+                    Ui.row(8, Ui.initials(row[5], Ui.risk(level * 8), row[4]), Ui.lbl(row[4], "small", "t-blue")),
                     Ui.mono(row[6], "small"),
                     triage);
             if (first) {

@@ -86,9 +86,34 @@ public final class Motion {
         }
     }
 
-    private static void speedHint(Node node) {
-        node.setCache(true);
-        node.setCacheHint(CacheHint.SPEED);
+    /**
+     * Vector nodes are left uncached so every frame is re-drawn at its true size.
+     * Caching them and transforming the bitmap (the old {@code CacheHint.SPEED})
+     * is cheaper, but the stored image is stretched rather than redrawn, which is
+     * exactly what made scaled nodes look pixelated while they moved.
+     */
+    private static void crisp(Node node) {
+        node.setCache(false);
+    }
+
+    /**
+     * Plays an animation with the node's bitmap cache switched off, then switches it
+     * back on. Every card carries a 32 px drop shadow, so leaving the cache on at
+     * rest means that blur is computed once rather than on every frame the drifting
+     * background repaints; switching it off for the duration of a move means the
+     * card is re-drawn at its true size rather than stretched, so the text stays
+     * sharp. This is what keeps the motion both smooth and crisp.
+     */
+    public static void playCrisp(Node node, Animation animation) {
+        boolean cached = node.isCache();
+        node.setCache(false);
+        animation.setOnFinished(e -> {
+            if (cached) {
+                node.setCacheHint(CacheHint.QUALITY);
+                node.setCache(true);
+            }
+        });
+        animation.play();
     }
 
     /* ================================================================== */
@@ -97,7 +122,6 @@ public final class Motion {
 
     /** Background blob: slow drift plus a gentle scale, auto-reversing forever. */
     public static void drift(Node blob, double dx, double dy, double fromScale, double toScale, double seconds) {
-        speedHint(blob);
         TranslateTransition move = new TranslateTransition(Duration.seconds(seconds), blob);
         move.setByX(dx);
         move.setByY(dy);
@@ -105,21 +129,22 @@ public final class Motion {
         move.setAutoReverse(true);
         move.setCycleCount(Animation.INDEFINITE);
 
-        ScaleTransition scale = new ScaleTransition(Duration.seconds(seconds), blob);
-        scale.setFromX(fromScale);
-        scale.setFromY(fromScale);
-        scale.setToX(toScale);
-        scale.setToY(toScale);
-        scale.setInterpolator(Interpolator.EASE_BOTH);
-        scale.setAutoReverse(true);
-        scale.setCycleCount(Animation.INDEFINITE);
+        /* The blobs stay cached, so they must not be scaled: a scaled cache is a
+           stretched bitmap. They breathe on opacity instead, which a cached node
+           applies without re-sampling a single pixel. */
+        double rest = blob.getOpacity();
+        FadeTransition breathe = new FadeTransition(Duration.seconds(seconds), blob);
+        breathe.setFromValue(rest * Math.min(1, fromScale));
+        breathe.setToValue(rest * Math.min(1, toScale / fromScale));
+        breathe.setInterpolator(Interpolator.EASE_BOTH);
+        breathe.setAutoReverse(true);
+        breathe.setCycleCount(Animation.INDEFINITE);
 
-        ParallelTransition both = new ParallelTransition(move, scale);
+        ParallelTransition both = new ParallelTransition(move, breathe);
         ambient(both, () -> {
             blob.setTranslateX(0);
             blob.setTranslateY(0);
-            blob.setScaleX(1);
-            blob.setScaleY(1);
+            blob.setOpacity(rest);
         });
     }
 
@@ -229,7 +254,7 @@ public final class Motion {
 
     /** Pulsing halo behind a key graph node. */
     public static void halo(Node node, double seconds) {
-        speedHint(node);
+        crisp(node);
         Timeline t = new Timeline(
                 new KeyFrame(Duration.ZERO,
                         new KeyValue(node.scaleXProperty(), 0.92),
@@ -341,7 +366,7 @@ public final class Motion {
         ParallelTransition both = new ParallelTransition(fade, rise);
         both.setInterpolator(Interpolator.EASE_OUT);
         both.setDelay(Duration.seconds(delay));
-        both.play();
+        playCrisp(node, both);
     }
 
     /** Runs {@link #enter} over every managed child of a container, in order. */
@@ -578,7 +603,7 @@ public final class Motion {
                 TranslateTransition t = new TranslateTransition(Duration.millis(150), card);
                 t.setToY(-2);
                 t.setInterpolator(Interpolator.EASE_OUT);
-                t.play();
+                playCrisp(card, t);
             }
         });
         card.setOnMouseExited(e -> {
@@ -589,7 +614,7 @@ public final class Motion {
                 TranslateTransition t = new TranslateTransition(Duration.millis(150), card);
                 t.setToY(0);
                 t.setInterpolator(Interpolator.EASE_OUT);
-                t.play();
+                playCrisp(card, t);
             }
         });
     }

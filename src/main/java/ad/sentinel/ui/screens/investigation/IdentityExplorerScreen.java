@@ -67,7 +67,7 @@ public class IdentityExplorerScreen extends Screen {
 
     private GlassCard profileCard() {
         HBox person = Ui.row(14,
-                Ui.initials(identity.initials(), Ui.risk(identity.risk())),
+                Ui.initials(identity.initials(), Ui.risk(identity.risk()), identity.name()),
                 Ui.col(4,
                         Ui.lbl(identity.displayName(), "card-title"),
                         Ui.caption("Finance analyst · manager: s.alaoui"),

@@ -144,11 +144,14 @@ public class SignInScreen extends StackPane {
         rightPanel.getStyleClass().add("signin-right");
         rightPanel.setMinWidth(420);
 
-        VBox claim = Ui.col(12,
-                Ui.wrapped("See every path to Domain Admins before an attacker does.", 460, "signin-claim"),
+        Label claimTitle =
+                Ui.wrapped("See every path to Domain Admins before an attacker does.", 460, "signin-claim");
+        Label claimBody =
                 Ui.wrapped("Identity graph, behavior analytics and attack stories for your Active Directory, "
-                        + "in one place.", 400, "t-muted"));
+                        + "in one place.", 420, "t-muted");
+        VBox claim = Ui.col(12, claimTitle, claimBody);
         claim.setAlignment(Pos.TOP_RIGHT);
+        claim.setMinHeight(Region.USE_PREF_SIZE);
         for (Node child : claim.getChildren()) {
             if (child instanceof Label label) {
                 label.setAlignment(Pos.CENTER_RIGHT);
@@ -201,10 +204,19 @@ public class SignInScreen extends StackPane {
         return stack;
     }
 
-    /** The three floating cards on the right panel. */
+    /**
+     * The three floating cards on the right panel.
+     *
+     * <p>The mockup places them at 6%, 44% and 76% of a tall browser viewport. Those
+     * percentages collapse into a pile once the panel is shorter than about 420 px,
+     * so each card here is stacked below the previous one's real bounds instead, and
+     * only the horizontal offsets stay proportional. The staggered look survives; the
+     * overlap cannot happen.
+     */
     private Pane floatingCards() {
         Pane pane = new Pane();
-        pane.setMinHeight(440);
+        pane.setMinHeight(300);
+        pane.setPrefHeight(440);
         VBox.setVgrow(pane, Priority.ALWAYS);
 
         /* shortest path card */
@@ -214,10 +226,10 @@ public class SignInScreen extends StackPane {
         pathCard.setMaxWidth(420);
         pathCard.getChildren().addAll(
                 Ui.row(12, Ui.bold("Shortest path to Tier 0"), Ui.grow(), Ui.mono("3 hops", "tiny", "t-faint")),
-                pathGraphic());
+                scaleToWidth(pathGraphic(), 360, 90));
         pathCard.prefWidthProperty().bind(pane.widthProperty().multiply(0.78));
         pathCard.layoutXProperty().bind(pane.widthProperty().multiply(0.04));
-        pathCard.layoutYProperty().bind(pane.heightProperty().multiply(0.06));
+        pathCard.layoutYProperty().bind(pane.heightProperty().multiply(0.04));
         float1(pathCard, 7, 0);
 
         /* high-risk identities card */
@@ -230,8 +242,10 @@ public class SignInScreen extends StackPane {
         riskCard.setPadding(new Insets(16, 18, 16, 18));
         riskCard.setMaxWidth(280);
         riskCard.prefWidthProperty().bind(pane.widthProperty().multiply(0.54));
-        riskCard.layoutXProperty().bind(pane.widthProperty().multiply(0.44));
-        riskCard.layoutYProperty().bind(pane.heightProperty().multiply(0.44));
+        /* right-aligned, as the mockup's right:2% does */
+        riskCard.layoutXProperty().bind(pane.widthProperty().multiply(0.98)
+                .subtract(riskCard.widthProperty()));
+        below(riskCard, pathCard, 26);
         float1(riskCard, 8, 1.2);
 
         /* incident chip card */
@@ -242,12 +256,42 @@ public class SignInScreen extends StackPane {
         incidentCard.getStyleClass().add("solid-card-sm");
         incidentCard.setPadding(new Insets(12, 16, 12, 16));
         incidentCard.setMaxWidth(Region.USE_PREF_SIZE);
-        incidentCard.layoutXProperty().bind(pane.widthProperty().multiply(0.12));
-        incidentCard.layoutYProperty().bind(pane.heightProperty().multiply(0.76));
+        incidentCard.layoutXProperty().bind(pane.widthProperty().multiply(0.10));
+        below(incidentCard, riskCard, 22);
         float1(incidentCard, 6.5, 0.6);
 
         pane.getChildren().addAll(pathCard, riskCard, incidentCard);
         return pane;
+    }
+
+    /** Keeps {@code node} a fixed gap under {@code above}, whatever height either has. */
+    private void below(Region node, Region above, double gap) {
+        node.layoutYProperty().bind(above.layoutYProperty()
+                .add(above.heightProperty()).add(gap));
+    }
+
+    /**
+     * The mockup's path drawing is an SVG with {@code viewBox="0 0 360 90"} and
+     * {@code width:100%}, so it shrinks with its card. JavaFX shapes have no viewBox,
+     * so the drawing is built at its natural size and scaled by hand.
+     */
+    private Region scaleToWidth(Pane drawing, double naturalWidth, double naturalHeight) {
+        drawing.setMinSize(naturalWidth, naturalHeight);
+        drawing.setPrefSize(naturalWidth, naturalHeight);
+        drawing.setMaxSize(naturalWidth, naturalHeight);
+
+        Pane holder = new Pane(drawing);
+        holder.setMinHeight(0);
+        javafx.scene.transform.Scale scale = new javafx.scene.transform.Scale(1, 1, 0, 0);
+        drawing.getTransforms().add(scale);
+        javafx.beans.binding.DoubleBinding factor = javafx.beans.binding.Bindings.createDoubleBinding(
+                () -> Math.min(1, holder.getWidth() / naturalWidth),
+                holder.widthProperty());
+        scale.xProperty().bind(factor);
+        scale.yProperty().bind(factor);
+        holder.prefHeightProperty().bind(factor.multiply(naturalHeight));
+        holder.minHeightProperty().bind(holder.prefHeightProperty());
+        return holder;
     }
 
     private void float1(Node node, double seconds, double delay) {
@@ -268,8 +312,6 @@ public class SignInScreen extends StackPane {
     /** john.doe &rarr; HELPDESK &rarr; svc-backup &rarr; Domain Admins, amber dashed. */
     private Pane pathGraphic() {
         Pane pane = new Pane();
-        pane.setMinHeight(90);
-        pane.setPrefHeight(90);
         double[][] points = {{40, 45}, {135, 45}, {230, 45}, {320, 45}};
         String[] labels = {"john.doe", "HELPDESK", "svc-backup", "Domain Admins"};
         double[] radii = {15, 11, 11, 16};
@@ -286,12 +328,17 @@ public class SignInScreen extends StackPane {
             Motion.flowTheoretical(curve);
             pane.getChildren().add(curve);
         }
+        ad.sentinel.ui.components.GraphView.AdKind[] kinds = {
+                ad.sentinel.ui.components.GraphView.AdKind.USER,
+                ad.sentinel.ui.components.GraphView.AdKind.GROUP,
+                ad.sentinel.ui.components.GraphView.AdKind.SERVICE,
+                ad.sentinel.ui.components.GraphView.AdKind.TIER0};
         for (int i = 0; i < points.length; i++) {
-            Circle node = new Circle(points[i][0], points[i][1], radii[i], fills[i]);
-            if (fills[i] == Color.WHITE) {
-                node.setStroke(Theme.AMBER);
-                node.setStrokeWidth(2);
-            }
+            javafx.scene.Group node = ad.sentinel.ui.components.GraphView.adBadge(
+                    labels[i], radii[i], fills[i],
+                    fills[i] == Color.WHITE ? Theme.AMBER : null, kinds[i]);
+            node.setLayoutX(points[i][0]);
+            node.setLayoutY(points[i][1]);
             Text text = new Text(labels[i]);
             text.setStyle("-fx-font-size: 10px;");
             text.setFill(Theme.TEXT);

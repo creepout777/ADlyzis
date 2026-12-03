@@ -81,8 +81,18 @@ public class LoadingScreen extends StackPane {
         Hyperlink skip = new Hyperlink("Skip to Command Center →");
         skip.getStyleClass().add("link");
 
-        VBox stack = new VBox(26, mark, wordmark, Ui.col(12, track, stepList), skip);
+        /* A VBox fills its children to the content width by default, and this one is
+           stretched across the window by the StackPane, so a plain column of the bar
+           and the step lines ends up pinned to the left edge. Both the block and the
+           column that holds it are pinned to their own width instead. */
+        stepList.setAlignment(Pos.CENTER_LEFT);
+        VBox progressBlock = Ui.col(12, track, stepList);
+        progressBlock.setAlignment(Pos.CENTER);
+        progressBlock.setMaxWidth(Region.USE_PREF_SIZE);
+
+        VBox stack = new VBox(26, mark, wordmark, progressBlock, skip);
         stack.setAlignment(Pos.CENTER);
+        stack.setMaxWidth(Region.USE_PREF_SIZE);
         getChildren().addAll(background, stack);
         StackPane.setAlignment(stack, Pos.CENTER);
 

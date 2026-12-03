@@ -65,12 +65,12 @@ public class AttackSurfaceExplorerScreen extends Screen {
     private Node kpis() {
         FlexRow row = new FlexRow(18, 18);
         row.add(Kpi.text("Weaknesses found", null, "6",
-                Ui.caption("before hardening"), Theme.RED_TEXT), 1, 220);
-        row.add(Kpi.text("Fixed", "83%", hardened ? "5" : "0", null, Theme.GREEN_TEXT), 1, 220);
+                Ui.caption("before hardening"), Theme.RED_TEXT), 1, 188);
+        row.add(Kpi.text("Fixed", "83%", hardened ? "5" : "0", null, Theme.GREEN_TEXT), 1, 188);
         row.add(Kpi.text("Attacks that still succeed", null, hardened ? "0" : "3",
-                Ui.caption("after replay"), hardened ? Theme.GREEN_TEXT : Theme.RED_TEXT), 1, 220);
+                Ui.caption("after replay"), hardened ? Theme.GREEN_TEXT : Theme.RED_TEXT), 1, 188);
         row.add(Kpi.text("Attacks detected", null, hardened ? "4 / 4" : "2 / 4",
-                Ui.caption("after replay"), hardened ? Theme.GREEN_TEXT : Theme.AMBER_TEXT), 1, 220);
+                Ui.caption("after replay"), hardened ? Theme.GREEN_TEXT : Theme.AMBER_TEXT), 1, 188);
         return row;
     }
 

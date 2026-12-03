@@ -235,6 +235,18 @@ public final class Charts {
         }
         StackPane stack = new StackPane(arcs);
         if (centre != null) {
+            /* A StackPane stretches a resizable child to the whole ring box, and a
+               VBox then lays its text out top-left, on top of the stroke. Pinning
+               the centre node to its preferred size puts it back in the hole. */
+            if (centre instanceof javafx.scene.layout.VBox column) {
+                column.setAlignment(javafx.geometry.Pos.CENTER);
+            }
+            if (centre instanceof javafx.scene.layout.Region region) {
+                region.setMaxSize(javafx.scene.layout.Region.USE_PREF_SIZE,
+                        javafx.scene.layout.Region.USE_PREF_SIZE);
+            }
+            centre.setMouseTransparent(true);
+            StackPane.setAlignment(centre, javafx.geometry.Pos.CENTER);
             stack.getChildren().add(centre);
         }
         stack.setMinSize(size, size);

@@ -52,6 +52,11 @@ public abstract class Screen {
         Node[] actions = actions();
         if (actions.length > 0) {
             HBox buttons = Ui.row(8, actions);
+            /* An HBox fills its children to the row height, which stretched a
+               segmented tab strip into a tall empty box next to the buttons. */
+            buttons.setFillHeight(false);
+            buttons.setMaxHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
+            buttons.setAlignment(javafx.geometry.Pos.BOTTOM_RIGHT);
             row.getChildren().add(buttons);
         }
         row.getStyleClass().add("page-header");

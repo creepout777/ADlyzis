@@ -18,6 +18,9 @@ public class GlassCard extends VBox {
     public GlassCard(double spacing) {
         super(spacing);
         getStyleClass().addAll("glass", "card-pad-lg");
+        /* Cached at rest so the 32 px shadow is blurred once instead of on every
+           frame the background drifts; Motion drops the cache while the card moves
+           so the text is never a stretched bitmap. */
         setCache(true);
         setCacheHint(javafx.scene.CacheHint.QUALITY);
         Motion.hoverLift(this);

@@ -5,6 +5,7 @@ import ad.sentinel.ui.Theme;
 import ad.sentinel.ui.components.Chip;
 import ad.sentinel.ui.components.FlexRow;
 import ad.sentinel.ui.components.GlassCard;
+import ad.sentinel.ui.components.Icons;
 import ad.sentinel.ui.components.GraphView;
 import ad.sentinel.ui.components.Toggle;
 import ad.sentinel.ui.components.Ui;
@@ -72,10 +73,13 @@ public class AdUniverseScreen extends Screen {
         GlassCard types = GlassCard.titled("Object types", null);
         Color[] colors = {Theme.PRIMARY, Theme.TEAL, Theme.VIOLET, Theme.AMBER_DEEP,
                 Theme.GREY_MID, Theme.GREY_MID, Theme.RED};
+        /* each object type carries its own AD glyph, in the colour its nodes use */
+        String[] glyphs = {Icons.USER, Icons.MONITOR, Icons.USERS, Icons.KEY,
+                Icons.FILE, Icons.OU, Icons.SERVER};
         for (int i = 0; i < OBJECT_TYPES.length; i++) {
             CheckBox box = new CheckBox();
             box.setSelected(true);
-            HBox row = Ui.row(8, box, Ui.colorBlock(colors[i], 10, 10, 3),
+            HBox row = Ui.row(8, box, Icons.icon(glyphs[i], 15, colors[i], 1.9),
                     Ui.lbl(OBJECT_TYPES[i][0], "small"), Ui.grow(),
                     Ui.mono(OBJECT_TYPES[i][1], "small", "t-faint"));
             row.getStyleClass().add("spec-row");

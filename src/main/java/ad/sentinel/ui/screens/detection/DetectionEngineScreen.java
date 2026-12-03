@@ -58,13 +58,13 @@ public class DetectionEngineScreen extends Screen {
     private Node kpis() {
         FlexRow row = new FlexRow(18, 18);
         row.add(Kpi.text("Model F1 score", null, String.format("%.2f", Lab.MODEL_F1),
-                Ui.caption("test set · S5–S6 data"), Theme.GREEN_TEXT), 1, 220);
+                Ui.caption("test set · S5–S6 data"), Theme.GREEN_TEXT), 1, 188);
         row.add(Kpi.text("Rules F1 score", null, String.format("%.2f", Lab.RULES_F1),
-                Ui.caption("same test set"), Theme.AMBER_TEXT), 1, 220);
+                Ui.caption("same test set"), Theme.AMBER_TEXT), 1, 188);
         row.add(Kpi.text("Training windows", null, "6 912",
-                Ui.caption("account × hour"), Theme.TEXT), 1, 220);
+                Ui.caption("account × hour"), Theme.TEXT), 1, 188);
         row.add(Kpi.text("Labeled attack windows", null, "27",
-                Ui.caption("from noted attack times"), Theme.TEXT), 1, 220);
+                Ui.caption("from noted attack times"), Theme.TEXT), 1, 188);
         return row;
     }
 

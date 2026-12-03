@@ -45,9 +45,12 @@ public class Sidebar extends GlassCard {
         super(14);
         getStyleClass().remove("card-pad-lg");
         getStyleClass().add("sidebar");
-        setMinWidth(236);
-        setPrefWidth(236);
-        setMaxWidth(236);
+        /* 236 cut off the longest route names ("Attack Story Reconstruction",
+           "AI Investigation Assistant", "Privilege Drift Observatory"); 268 fits
+           every one of them at the nav font size. */
+        setMinWidth(268);
+        setPrefWidth(268);
+        setMaxWidth(268);
 
         getChildren().add(accountButton(user));
 

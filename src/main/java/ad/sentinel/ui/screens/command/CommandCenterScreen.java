@@ -66,15 +66,15 @@ public class CommandCenterScreen extends Screen {
         FlexRow row = new FlexRow(18, 18);
         int[] distribution = Services.ad().riskDistribution();
         row.add(kpi("Identities", "+2", String.valueOf(Lab.IDENTITIES),
-                "Users, services, computers", Theme.TEXT, Theme.PRIMARY, SPARKS[0]), 1, 220);
+                "Users, services, computers", Theme.TEXT, Theme.PRIMARY, SPARKS[0]), 1, 188);
         row.add(kpi("High-risk identities", "+3 today", String.valueOf(Lab.HIGH_RISK),
                 distribution[0] + " critical · " + distribution[1] + " high",
-                Theme.RED_TEXT, Theme.RED, SPARKS[1]), 1, 220);
+                Theme.RED_TEXT, Theme.RED, SPARKS[1]), 1, 188);
         row.add(kpi("Critical attack paths", "−2", String.valueOf(Lab.CRITICAL_PATHS),
-                "Ending at Domain Admins", Theme.TEXT, Theme.AMBER_DEEP, SPARKS[2]), 1, 220);
+                "Ending at Domain Admins", Theme.TEXT, Theme.AMBER_DEEP, SPARKS[2]), 1, 188);
         row.add(kpi("Active investigations", "1 high",
                 String.valueOf(Services.incidents().openCount()),
-                "Median age 6 h", Theme.TEXT, Theme.VIOLET, SPARKS[3]), 1, 220);
+                "Median age 6 h", Theme.TEXT, Theme.VIOLET, SPARKS[3]), 1, 188);
         return row;
     }
 
@@ -208,7 +208,7 @@ public class CommandCenterScreen extends Screen {
                 .toList();
         for (Identity identity : top) {
             table.row(clicked -> Navigator.open(Route.IDENTITY_EXPLORER),
-                    Ui.row(8, Ui.initials(identity.initials(), Ui.risk(identity.risk())),
+                    Ui.row(8, Ui.initials(identity.initials(), Ui.risk(identity.risk()), identity.name()),
                             Ui.col(0, Ui.lbl(identity.name(), "small", "t-blue"),
                                     Ui.caption(identity.kind()))),
                     Ui.lbl(identity.reason(), "small", "t-muted"),

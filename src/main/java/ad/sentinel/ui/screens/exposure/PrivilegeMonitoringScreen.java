@@ -52,7 +52,7 @@ public class PrivilegeMonitoringScreen extends Screen {
         for (int i = 0; i < kpis.size(); i++) {
             String[] kpi = kpis.get(i);
             row.add(Kpi.text(kpi[0], i == 1 ? "+2" : null, kpi[1],
-                    kpi[2].isEmpty() ? null : Ui.caption(kpi[2]), colors[i]), 1, 220);
+                    kpi[2].isEmpty() ? null : Ui.caption(kpi[2]), colors[i]), 1, 188);
         }
         return row;
     }

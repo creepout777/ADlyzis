@@ -59,6 +59,19 @@ public final class Icons {
     public static final String SPARK = "M12 3v4M12 17v4M3 12h4M17 12h4M12 8l1.5 2.5L16 12l-2.5 1.5L12 16l-1.5-2.5L8 12l2.5-1.5z";
     public static final String LOCK = "M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3";
     public static final String GRAPH = "M5 19V5M5 19h14M8 16l3-5 3 3 4-7";
+    /* ---- Active Directory object glyphs, used for graph nodes ---- */
+
+    /** A security or distribution group: two people. */
+    public static final String USERS = "M8 11a3.5 3.5 0 1 0 0-7a3.5 3.5 0 1 0 0 7"
+            + "M2 20c1-3.2 3.2-4.9 6-4.9s5 1.7 6 4.9M16 5.6a3 3 0 0 1 0 6M17 15.5c2 .6 3.4 2.1 4 4.5";
+    /** A domain controller or member server: a rack. */
+    public static final String SERVER = "M4 4h16v6H4zM4 14h16v6H4zM7 7h1.6M7 17h1.6";
+    /** The domain itself. */
+    public static final String DOMAIN = "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18"
+            + "M12 3c2.6 2.6 2.6 15.4 0 18M12 3c-2.6 2.6-2.6 15.4 0 18";
+    /** An organizational unit. */
+    public static final String OU = "M3 7h6l2 2h10v10H3z";
+
     public static final String TARGET = "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 11.5a.5.5 0 1 0 0 1a.5.5 0 1 0 0-1";
 
     /** A stroked line icon at the given size and colour. */

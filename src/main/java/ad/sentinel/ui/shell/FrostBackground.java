@@ -89,7 +89,7 @@ public class FrostBackground extends Pane {
         c.setOpacity(opacity);
         c.setMouseTransparent(true);
         c.setCache(true);
-        c.setCacheHint(CacheHint.SPEED);
+        c.setCacheHint(CacheHint.QUALITY);
         return c;
     }
 

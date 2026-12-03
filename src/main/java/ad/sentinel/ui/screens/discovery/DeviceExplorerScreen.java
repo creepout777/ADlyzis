@@ -53,10 +53,10 @@ public class DeviceExplorerScreen extends Screen {
 
     private Node kpis() {
         FlexRow row = new FlexRow(18, 18);
-        row.add(Kpi.text("Domain machines", null, "4", Ui.caption("DC01 + 3 clients"), Theme.TEXT), 1, 220);
-        row.add(Kpi.text("Wazuh agents active", null, "4 / 4", Ui.caption("full coverage"), Theme.GREEN_TEXT), 1, 220);
-        row.add(Kpi.text("Sysmon installed", null, "4 / 4", null, Theme.GREEN_TEXT), 1, 220);
-        row.add(Kpi.text("Attacker host", null, "1", Ui.caption("Kali · " + Lab.KALI_IP), Theme.RED_TEXT), 1, 220);
+        row.add(Kpi.text("Domain machines", null, "4", Ui.caption("DC01 + 3 clients"), Theme.TEXT), 1, 188);
+        row.add(Kpi.text("Wazuh agents active", null, "4 / 4", Ui.caption("full coverage"), Theme.GREEN_TEXT), 1, 188);
+        row.add(Kpi.text("Sysmon installed", null, "4 / 4", null, Theme.GREEN_TEXT), 1, 188);
+        row.add(Kpi.text("Attacker host", null, "1", Ui.caption("Kali · " + Lab.KALI_IP), Theme.RED_TEXT), 1, 188);
         return row;
     }
 

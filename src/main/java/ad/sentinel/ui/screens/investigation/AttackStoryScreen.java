@@ -156,7 +156,7 @@ public class AttackStoryScreen extends Screen {
     private GlassCard relatedCard() {
         GlassCard card = GlassCard.titled("Related", null);
         for (String[] object : Services.incidents().relatedObjects(INCIDENT)) {
-            HBox row = Ui.row(10, Ui.initials(object[0], Theme.GREY_MID),
+            HBox row = Ui.row(10, Ui.initials(object[0], Theme.GREY_MID, object.length > 1 ? object[1] : null),
                     Ui.col(2, Ui.lbl(object[1], "small", "t-blue"), Ui.caption(object[2])));
             row.getStyleClass().add("stream-row");
             card.getChildren().add(row);

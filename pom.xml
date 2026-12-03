@@ -37,6 +37,10 @@
         <version>0.0.8</version>
         <configuration>
           <mainClass>ad.sentinel/ad.sentinel.App</mainClass>
+          <options>
+            <option>-Dprism.lcdtext=false</option>
+            <option>-Dprism.order=d3d,sw</option>
+          </options>
         </configuration>
       </plugin>
     </plugins>

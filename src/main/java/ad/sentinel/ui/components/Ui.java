@@ -61,6 +61,10 @@ public final class Ui {
         Label l = lbl(text, styleClasses);
         l.setWrapText(true);
         l.setMaxWidth(maxWidth);
+        /* A wrapped label has a horizontal content bias, so a parent that is short
+           on height shrinks it to one line and elides the rest with "...". Asking
+           for the preferred height as a minimum keeps every line visible. */
+        l.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
         return l;
     }
 
@@ -280,10 +284,26 @@ public final class Ui {
     }
 
     /** Rounded avatar initials bubble used in identity lists. */
+    /**
+     * The round badge in front of an account. People keep their initials; anything
+     * that is not a person (a service account, a machine, a group) shows its AD
+     * glyph instead, so a row says what kind of object it is at a glance.
+     */
     public static StackPane initials(String text, Color color) {
-        Label l = new Label(text);
-        l.setStyle("-fx-font-size: 11px; -fx-font-weight: 700; -fx-text-fill: white;");
-        StackPane p = new StackPane(l);
+        return initials(text, color, null);
+    }
+
+    public static StackPane initials(String text, Color color, String name) {
+        javafx.scene.Node face;
+        GraphView.AdKind kind = name == null ? null : GraphView.kindOf(name);
+        if (kind != null && kind != GraphView.AdKind.USER && kind != GraphView.AdKind.OBJECT) {
+            face = Icons.icon(kind.glyph(), 16, Color.WHITE, 2.0);
+        } else {
+            Label label = new Label(text);
+            label.setStyle("-fx-font-size: 11px; -fx-font-weight: 700; -fx-text-fill: white;");
+            face = label;
+        }
+        StackPane p = new StackPane(face);
         p.setMinSize(30, 30);
         p.setPrefSize(30, 30);
         p.setMaxSize(30, 30);

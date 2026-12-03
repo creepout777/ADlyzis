@@ -31,6 +31,107 @@ public class GraphView extends Pane {
 
     public enum EdgeKind { OBSERVED, THEORETICAL, REMOVED, PLAIN }
 
+    /**
+     * What an AD object is, which decides the glyph drawn inside its node. It is
+     * inferred from the node's name, so existing graphs get the right icon without
+     * every call site having to say; {@link #kind(String, AdKind)} overrides it.
+     */
+    public enum AdKind {
+        USER(Icons.USER),
+        COMPUTER(Icons.MONITOR),
+        SERVER(Icons.SERVER),
+        GROUP(Icons.USERS),
+        SERVICE(Icons.KEY),
+        TIER0(Icons.SHIELD),
+        DOMAIN(Icons.DOMAIN),
+        OU(Icons.OU),
+        OBJECT(Icons.DATABASE);
+
+        private final String glyph;
+
+        AdKind(String glyph) {
+            this.glyph = glyph;
+        }
+
+        public String glyph() {
+            return glyph;
+        }
+    }
+
+    /** Reads an AD object's type out of its name, the way an operator would. */
+    public static AdKind kindOf(String name) {
+        if (name == null || name.isBlank()) {
+            return AdKind.OBJECT;
+        }
+        String n = name.trim();
+        String lower = n.toLowerCase(java.util.Locale.ROOT);
+        if (lower.startsWith("svc") || lower.startsWith("sa-") || lower.contains("service account")) {
+            return AdKind.SERVICE;
+        }
+        if (lower.contains("domain admin") || lower.contains("enterprise admin")
+                || lower.contains("tier 0") || lower.contains("tier0")
+                || lower.contains("schema admin")) {
+            return AdKind.TIER0;
+        }
+        if (startsWithLabelAndNumber(lower, "dc") || lower.contains("domain controller")) {
+            return AdKind.SERVER;
+        }
+        if (lower.startsWith("ou=") || lower.contains("organizational unit")) {
+            return AdKind.OU;
+        }
+        if (lower.endsWith(".local") || lower.startsWith("dc=") || lower.contains("lab.local")) {
+            return AdKind.DOMAIN;
+        }
+        if (startsWithLabelAndNumber(lower, "ws") || startsWithLabelAndNumber(lower, "srv")
+                || lower.contains("workstation") || lower.equals("kali")) {
+            return AdKind.COMPUTER;
+        }
+        if (lower.contains("admin") || lower.contains("operator") || lower.contains("group")
+                || lower.contains("desk") || lower.contains("staff") || lower.contains("users")) {
+            return AdKind.GROUP;
+        }
+        if (n.contains(".") || n.contains("\\")) {
+            return AdKind.USER;
+        }
+        return n.equals(n.toUpperCase(java.util.Locale.ROOT)) ? AdKind.GROUP : AdKind.USER;
+    }
+
+    /** True for host-style names such as {@code dc01}, {@code ws03}, {@code srv2}. */
+    private static boolean startsWithLabelAndNumber(String lower, String label) {
+        return lower.startsWith(label) && lower.length() > label.length()
+                && Character.isDigit(lower.charAt(label.length()));
+    }
+
+    /**
+     * A graph node drawn as what it actually is: a filled disc in the node's colour
+     * with the AD glyph for its type on top, instead of a plain sphere.
+     */
+    public static Group adBadge(String name, double radius, Color fill, Color stroke, AdKind kind) {
+        Group group = new Group();
+        Circle circle = new Circle(radius, fill);
+        if (stroke != null) {
+            circle.setStroke(stroke);
+            circle.setStrokeWidth(2);
+        }
+        group.getChildren().add(circle);
+
+        if (radius >= 7) {
+            /* a light disc needs a dark glyph and the other way round */
+            double brightness = 0.299 * fill.getRed() + 0.587 * fill.getGreen() + 0.114 * fill.getBlue();
+            Color ink = brightness > 0.65
+                    ? (stroke != null ? stroke : Theme.TEXT)
+                    : Color.WHITE;
+            AdKind type = kind != null ? kind : kindOf(name);
+            javafx.scene.Node glyph = Icons.icon(type.glyph(), radius * 1.25, ink, 2.1);
+            javafx.geometry.Bounds b = glyph.getBoundsInParent();
+            glyph.setTranslateX(-(b.getMinX() + b.getWidth() / 2));
+            glyph.setTranslateY(-(b.getMinY() + b.getHeight() / 2));
+            glyph.setMouseTransparent(true);
+            group.getChildren().add(glyph);
+        }
+        return group;
+    }
+
     public record GNode(String id, String label, double x, double y, double radius,
                         Color fill, Color stroke, boolean halo, String tooltip) {
     }
@@ -41,6 +142,7 @@ public class GraphView extends Pane {
     private final List<GNode> nodes = new ArrayList<>();
     private final List<GEdge> edges = new ArrayList<>();
     private final Map<String, GNode> byId = new LinkedHashMap<>();
+    private final Map<String, AdKind> kinds = new LinkedHashMap<>();
     private boolean built;
 
     public GraphView(double height) {
@@ -49,6 +151,12 @@ public class GraphView extends Pane {
         getStyleClass().add("graph-view");
         widthProperty().addListener((o, a, b) -> rebuild());
         heightProperty().addListener((o, a, b) -> rebuild());
+    }
+
+    /** Pins one node's AD type, when the name alone does not say it. */
+    public GraphView kind(String id, AdKind kind) {
+        kinds.put(id, kind);
+        return this;
     }
 
     public GraphView node(GNode node) {
@@ -145,12 +253,9 @@ public class GraphView extends Pane {
                 group.getChildren().add(halo);
                 Motion.halo(halo, 2.8);
             }
-            Circle circle = new Circle(n.radius(), n.fill());
-            if (n.stroke() != null) {
-                circle.setStroke(n.stroke());
-                circle.setStrokeWidth(2);
-            }
-            group.getChildren().add(circle);
+            group.getChildren().add(adBadge(
+                    n.label() != null && !n.label().isBlank() ? n.label() : n.id(),
+                    n.radius(), n.fill(), n.stroke(), kinds.get(n.id())));
             group.setLayoutX(p[0]);
             group.setLayoutY(p[1]);
             if (n.tooltip() != null) {
