@@ -236,6 +236,21 @@ public final class Ui {
         return specRow(key, mono(value, "small"));
     }
 
+    /** Bold name with a caption under it and a badge on the right. */
+    public static HBox statRow(String name, String caption, Node trailing) {
+        VBox text = col(0, bold(name));
+        if (caption != null) {
+            text.getChildren().add(caption(caption));
+        }
+        HBox row = row(12, text, grow(), trailing);
+        row.getStyleClass().add("spec-row");
+        return row;
+    }
+
+    public static HBox statRow(String name, String caption, String badge, Chip.Tone tone) {
+        return statRow(name, caption, Chip.badge(badge, tone));
+    }
+
     /** Title + caption stacked, the standard card heading. */
     public static VBox heading(String title, String caption) {
         VBox box = col(2, cardTitle(title));

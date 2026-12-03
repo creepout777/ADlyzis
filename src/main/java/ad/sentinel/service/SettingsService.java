@@ -20,4 +20,13 @@ public interface SettingsService {
 
     /** Retention and polling preferences as {name, value} rows. */
     List<String[]> preferences();
+
+    /** Permission matrix: {role, view, investigate, simulate, approve, sources, users}. */
+    List<String[]> rolePermissionMatrix();
+
+    /** The permission column headers of {@link #rolePermissionMatrix()}. */
+    List<String> permissionNames();
+
+    /** General settings as {label, value} rows. */
+    List<String[]> general();
 }

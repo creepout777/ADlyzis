@@ -29,11 +29,35 @@ public class MockSettingsService implements SettingsService {
     @Override
     public List<String[]> roles() {
         return List.of(
-                new String[]{"Administrator", "1", "all screens, connector settings, RBAC"},
-                new String[]{"Analyst", "1", "all screens, incidents, evidence, reports"},
-                new String[]{"Auditor", "1", "read-only, evidence chain and audit log"},
-                new String[]{"Collector", "1", "read-only API access for the collectors"},
-                new String[]{"Viewer", "1", "dashboards only, no evidence"});
+                new String[]{"Administrator", "1", "mapped to LAB\\Sentinel-Admins"},
+                new String[]{"Analyst Tier 2", "1", "mapped to LAB\\Sentinel-Analysts-T2"},
+                new String[]{"Analyst Tier 1", "2", "mapped to LAB\\Sentinel-Analysts-T1"},
+                new String[]{"Auditor", "1", "mapped to LAB\\Sentinel-Auditors"});
+    }
+
+    @Override
+    public List<String> permissionNames() {
+        return List.of("View dashboards", "Investigate incidents", "Run simulations",
+                "Approve response actions", "Manage data sources", "Manage users");
+    }
+
+    @Override
+    public List<String[]> rolePermissionMatrix() {
+        return List.of(
+                new String[]{"Administrator", "yes", "yes", "yes", "yes", "yes", "yes"},
+                new String[]{"Analyst Tier 2", "yes", "yes", "yes", "yes", "no", "no"},
+                new String[]{"Analyst Tier 1", "yes", "yes", "no", "no", "no", "no"},
+                new String[]{"Auditor", "yes", "no", "no", "no", "no", "no"});
+    }
+
+    @Override
+    public List<String[]> general() {
+        return List.of(
+                new String[]{"Domain", "LAB.LOCAL"},
+                new String[]{"Time zone", "UTC"},
+                new String[]{"Data retention", "180 days"},
+                new String[]{"Sign-in", "AD account + MFA"},
+                new String[]{"Theme", "Frost Light"});
     }
 
     @Override

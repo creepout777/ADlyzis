@@ -11,13 +11,13 @@ import java.util.List;
 public class MockWazuhService implements WazuhService {
 
     private static final List<Sensor> SENSORS = List.of(
-            new Sensor("001", "DC01", Lab.DC_IP, "4.7.2", "active", "12:42:03", true, 42,
+            new Sensor("001", "DC01", Lab.DC_IP, "4.7.2", "active", "10:42:05", true, 42,
                     new String[]{"Security", "System", "Sysmon"}),
-            new Sensor("002", "WS01", "192.168.100.21", "4.7.2", "active", "12:42:01", true, 18,
+            new Sensor("002", "WS01", "192.168.100.21", "4.7.2", "active", "10:42:03", true, 18,
                     new String[]{"Security", "Sysmon"}),
-            new Sensor("003", "WS02", "192.168.100.22", "4.7.2", "active", "12:41:58", true, 16,
+            new Sensor("003", "WS02", "192.168.100.22", "4.7.2", "active", "10:42:02", true, 16,
                     new String[]{"Security", "Sysmon"}),
-            new Sensor("004", "WS03", "192.168.100.23", "4.7.2", "active", "12:42:02", true, 21,
+            new Sensor("004", "WS03", "192.168.100.23", "4.7.2", "active", "10:42:01", true, 21,
                     new String[]{"Security", "Sysmon"}));
 
     private static final List<WazuhEvent> EVENTS = List.of(

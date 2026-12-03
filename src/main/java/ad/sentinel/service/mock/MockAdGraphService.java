@@ -72,19 +72,19 @@ public class MockAdGraphService implements AdGraphService {
                     new String[]{"Domain Computers"}, null, "AES256", "2025-10-04", "2026-11-20", 0));
 
     private static final List<Host> HOSTS = List.of(
-            new Host("DC01", Lab.DC_IP, "Windows Server 2022", "Domain controller", "001", "active",
+            new Host("DC01", Lab.DC_IP, "Windows Server 2022", "4 GB", "Domain controller", "001", "active",
                     true, true, 38, "12:42:00", "Administrator", 412, 6,
                     new String[]{"AD DS, DNS, Kerberos KDC", "Wazuh agent 4.7.2 + Sysmon 15.1"}),
-            new Host("WS01", "192.168.100.21", "Windows 11 23H2", "Workstation", "002", "active",
+            new Host("WS01", "192.168.100.21", "Windows 10", "3 GB", "Workstation", "002", "active",
                     true, true, 21, "12:41:58", "y.alaoui", 96, 14,
                     new String[]{"Target of the password spray", "Wazuh agent 4.7.2 + Sysmon 15.1"}),
-            new Host("WS02", "192.168.100.22", "Windows 11 23H2", "Workstation", "003", "active",
+            new Host("WS02", "192.168.100.22", "Windows 10", "3 GB", "Workstation", "003", "active",
                     true, true, 26, "12:41:59", "svc-sql", 88, 9,
                     new String[]{"svc-sql ticket requested from here", "Wazuh agent 4.7.2 + Sysmon 15.1"}),
-            new Host("WS03", "192.168.100.23", "Windows 11 23H2", "Workstation", "004", "active",
+            new Host("WS03", "192.168.100.23", "Windows 11", "3 GB", "Workstation", "004", "active",
                     true, true, 57, "12:42:01", "m.ouali", 74, 3,
                     new String[]{"Logon at 02:13:08 by m.ouali", "New source for john.doe at 08:41"}),
-            new Host("KALI", Lab.KALI_IP, "Kali Linux 2026.1", "Attacker (not monitored)", "-", "none",
+            new Host("KALI", Lab.KALI_IP, "Kali Linux", "2 GB", "Attacker (not monitored)", "—", "none",
                     false, false, 100, "10:35:05", "-", 0, 0,
                     new String[]{"Source of S5 and S6 attacks", "No agent: seen only through DC01 events"}));
 
