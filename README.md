@@ -15,7 +15,7 @@ into identity risk, attack paths and investigation stories, in a glassmorphism d
 
 <sub>Group project · Cybersecurity · Active Directory security · 2025/2026</sub>
 
-[Screenshots](#screenshots) &nbsp;·&nbsp; [Getting started](#getting-started) &nbsp;·&nbsp; [Data flow and build order](#data-flow-and-build-order) &nbsp;·&nbsp; [Project structure](#project-structure) &nbsp;·&nbsp; [Status](#status)
+[Screenshots](#screenshots) &nbsp;·&nbsp; [Getting started](#getting-started) &nbsp;·&nbsp; [Data flow and build order](#data-flow-and-build-order) &nbsp;·&nbsp; [Project structure](#project-structure) &nbsp;·&nbsp; [Status](#status) &nbsp;·&nbsp; [Secrets](#secrets)
 
 <br />
 
@@ -251,6 +251,18 @@ To connect a real data source, implement the matching interface in `service/` (f
 - **Frontend complete, backend not started.** Every screen runs on mock data from `service/mock/Lab.java`, kept consistent across screens.
 - The sign-in accepts any credentials. Real sign-in will be an LDAP bind against `lab.local`, with the role taken from the user's `ADlyzis-*` AD group.
 - The lab environment (Wazuh, DC01, WS01) runs on AWS. Access details are shared privately with the group, not in this repository.
+
+## Secrets
+
+All passwords, keys and connection details (lab SSH key, Windows accounts, Wazuh, Active Directory, database) live in the team's **[Infisical](https://infisical.com)** project `ADlyzis`, environment `lab`. **Never commit a secret to this repository**: if you set up something with a password, add it to Infisical and tell the group.
+
+| Infisical folder | Contains |
+|---|---|
+| `/aws` | lab SSH key, gateway IP |
+| `/windows` | DC01 and WS01 administrator passwords |
+| `/ad` | domain accounts, including the app's read-only account `adlyzis-ro` |
+| `/wazuh` | dashboard, API and indexer accounts |
+| `/db` | PostgreSQL connection and password |
 
 ---
 
