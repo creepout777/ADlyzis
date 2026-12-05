@@ -1,5 +1,5 @@
 @startuml
-title Sentinel AD - data flow and build order (lab.local)
+title ADlyzis - data flow and build order (lab.local)
 top to bottom direction
 skinparam shadowing false
 skinparam defaultFontName Arial
@@ -21,7 +21,7 @@ package "Data sources" #F3F4F6 {
   database "Wazuh indexer\n4624 - 4625 - 4768 - 4769 - Sysmon" as WIDX
 }
 
-database "Sentinel DB\nPostgreSQL or H2" as DB #FEF3C7
+database "ADlyzis DB\nPostgreSQL or H2" as DB #FEF3C7
 
 package "Level 0 - start here (needs no other menu)" #E1F5EE {
   rectangle "Data Sources\n(connector settings)" as DS
@@ -81,7 +81,7 @@ WIDX --> TI
 LDAP --> DEC
 WIDX --> DEC
 
-' --- writes to the Sentinel database
+' --- writes to the ADlyzis database
 LDAP --> DB : graph snapshots
 SET --> DB : users, roles, audit
 SIM --> DB : attack times = labels
@@ -133,7 +133,7 @@ WIDX --> AI
 legend right
   Green box = level 0, build first
   <<no DB>> = works live from Wazuh or LDAP, no database needed
-  Yellow = Sentinel database (Wazuh keeps the raw events)
+  Yellow = ADlyzis database (Wazuh keeps the raw events)
   Dotted arrow = configuration only
 endlegend
 @enduml

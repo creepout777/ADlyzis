@@ -9,8 +9,8 @@ Why JavaFX and not Swing: JavaFX has CSS styling, `GaussianBlur`/`DropShadow` ef
 ## Reference material in this folder
 - `mockups/*.dc.html` — the source of every screen (HTML/CSS). Open them as text to read exact layout, copy, colors, sizes. They are design-canvas files: `{{…}}`, `<sc-for>` and `<sc-if>` are template placeholders; the data they loop over is in the `<script>` at the bottom of each file.
 - Live, clickable version of all screens: https://claude.ai/artifact/DsJiVGdviMGPDVo2vnbVjY (page "Frost Light").
-- `assets/Sentinel-mark.svg`, `assets/Sentinel-logo.svg`, `assets/Sentinel-app-icon.svg` — the logo (Domain Block mark). Convert to JavaFX `SVGPath` (path data is inside the files).
-- `docs/sentinel-dataflow.puml` — which menus depend on which (PlantUML, render at planttext.com).
+- `assets/ADlyzis-mark.svg`, `assets/ADlyzis-logo.svg`, `assets/ADlyzis-app-icon.svg` — the logo (Domain Block mark). Convert to JavaFX `SVGPath` (path data is inside the files).
+- `docs/adlyzis-dataflow.puml` — which menus depend on which (PlantUML, render at planttext.com).
 
 ## Lab context (use for all mock data)
 - Domain `lab.local` on a private host-only network `192.168.100.0/24`, no Internet.
