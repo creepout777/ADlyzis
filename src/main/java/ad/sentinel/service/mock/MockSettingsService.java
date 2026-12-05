@@ -22,17 +22,17 @@ public class MockSettingsService implements SettingsService {
                 new String[]{"SOC Analyst", "LAB\\soc.analyst", "Analyst", "active"},
                 new String[]{"SOC Lead", "LAB\\soc.lead", "Administrator", "active"},
                 new String[]{"Audit read-only", "LAB\\audit.ro", "Auditor", "active"},
-                new String[]{"Sentinel service", "LAB\\sentinel-ro", "Collector", "active"},
+                new String[]{"ADlyzis service", "LAB\\adlyzis-ro", "Collector", "active"},
                 new String[]{"Lab student", "LAB\\student01", "Viewer", "disabled"});
     }
 
     @Override
     public List<String[]> roles() {
         return List.of(
-                new String[]{"Administrator", "1", "mapped to LAB\\Sentinel-Admins"},
-                new String[]{"Analyst Tier 2", "1", "mapped to LAB\\Sentinel-Analysts-T2"},
-                new String[]{"Analyst Tier 1", "2", "mapped to LAB\\Sentinel-Analysts-T1"},
-                new String[]{"Auditor", "1", "mapped to LAB\\Sentinel-Auditors"});
+                new String[]{"Administrator", "1", "mapped to LAB\\ADlyzis-Admins"},
+                new String[]{"Analyst Tier 2", "1", "mapped to LAB\\ADlyzis-Analysts-T2"},
+                new String[]{"Analyst Tier 1", "2", "mapped to LAB\\ADlyzis-Analysts-T1"},
+                new String[]{"Auditor", "1", "mapped to LAB\\ADlyzis-Auditors"});
     }
 
     @Override
@@ -68,7 +68,7 @@ public class MockSettingsService implements SettingsService {
                 new String[]{"11:10:44", "LAB\\soc.analyst", "generated report", "R-2026-020"},
                 new String[]{"10:26:05", "LAB\\soc.lead", "contained incident", "INC-2026-0016"},
                 new String[]{"10:24:40", "LAB\\soc.analyst", "sealed evidence", "EV-045"},
-                new String[]{"09:02:11", "LAB\\sentinel-ro", "imported graph snapshot", "96 objects"},
+                new String[]{"09:02:11", "LAB\\adlyzis-ro", "imported graph snapshot", "96 objects"},
                 new String[]{"08:46:00", "LAB\\soc.analyst", "opened incident", "INC-2026-0017"});
     }
 

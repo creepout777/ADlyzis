@@ -18,7 +18,7 @@ import javafx.scene.shape.SVGPath;
 
 /**
  * The Domain Block mark: a hexagon (the AD domain) carved by two bars into an S,
- * with a red dot. Path data from {@code assets/Sentinel-mark.svg}.
+ * with a red dot. Path data from {@code assets/ADlyzis-mark.svg}.
  */
 public final class Logo {
 
@@ -42,9 +42,9 @@ public final class Logo {
         return new Group(g);
     }
 
-    /** Sign-in lockup: blue mark plus the "Sentinel" wordmark. */
+    /** Sign-in lockup: blue mark plus the "ADlyzis" wordmark. */
     public static HBox lockup() {
-        Label word = new Label("Sentinel");
+        Label word = new Label("ADlyzis");
         word.getStyleClass().add("wordmark");
         HBox box = new HBox(10, mark(34, Theme.BRAND_BLUE), word);
         box.setAlignment(Pos.CENTER_LEFT);

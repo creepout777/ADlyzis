@@ -64,7 +64,7 @@ public class SignInScreen extends StackPane {
         form.setAlignment(Pos.TOP_LEFT);
 
         Label title = Ui.lbl("Welcome back", "signin-title");
-        Label intro = Ui.lbl("Sign in to Sentinel AD to monitor LAB.LOCAL.", "t-soft");
+        Label intro = Ui.lbl("Sign in to ADlyzis to monitor LAB.LOCAL.", "t-soft");
 
         TextField account = new TextField();
         account.setPromptText("LAB\\username or name@lab.local");

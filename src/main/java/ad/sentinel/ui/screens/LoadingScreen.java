@@ -51,7 +51,7 @@ public class LoadingScreen extends StackPane {
         mark.setPrefSize(180, 180);
         mark.setMaxSize(180, 180);
 
-        javafx.scene.control.Label wordmark = Ui.lbl("Sentinel", "splash-wordmark");
+        javafx.scene.control.Label wordmark = Ui.lbl("ADlyzis", "splash-wordmark");
 
         Region fill = new Region();
         fill.setBackground(new Background(new BackgroundFill(

@@ -17,7 +17,7 @@ import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
 /**
- * Sentinel AD desktop frontend. Flow: sign in &rarr; loading &rarr; Command Center.
+ * ADlyzis desktop frontend. Flow: sign in &rarr; loading &rarr; Command Center.
  */
 public class App extends Application {
 
@@ -37,13 +37,19 @@ public class App extends Application {
         root.getStyleClass().add("frost-root");
 
         stage.setScene(scene);
-        stage.setTitle("Sentinel");
+        stage.setTitle("ADlyzis");
         stage.setMinWidth(1024);
         stage.setMinHeight(640);
         stage.setResizable(true);
-        Image icon = Logo.appIcon(128);
-        if (icon != null) {
-            stage.getIcons().add(icon);
+        /* every size, so Windows picks a sharp one for the title bar, taskbar and Alt+Tab */
+        for (int size : new int[]{16, 24, 32, 48, 64, 128, 256}) {
+            var url = App.class.getResource("/ad/sentinel/icons/app/adlyzis-" + size + ".png");
+            if (url != null) {
+                stage.getIcons().add(new Image(url.toExternalForm()));
+            }
+        }
+        if (stage.getIcons().isEmpty()) {
+            stage.getIcons().add(Logo.appIcon(128));
         }
         stage.iconifiedProperty().addListener((o, was, now) -> Motion.setWindowPaused(now));
 

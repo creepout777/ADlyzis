@@ -107,7 +107,7 @@ public class MockWazuhService implements WazuhService {
                 new String[]{"Events / hour", "1 240", "", "Wazuh \u00b7 4 agents"},
                 new String[]{"High level (\u2265 10)", "3", "+2", "last hour"},
                 new String[]{"Accounts involved", "9", "", "last hour"},
-                new String[]{"Ingestion lag", "1.4 s", "healthy", "Wazuh indexer \u2192 Sentinel"});
+                new String[]{"Ingestion lag", "1.4 s", "healthy", "Wazuh indexer \2192 ADlyzis"});
     }
 
     @Override

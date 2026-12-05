@@ -72,6 +72,16 @@ public final class Icons {
     /** An organizational unit. */
     public static final String OU = "M3 7h6l2 2h10v10H3z";
 
+    /** Heartbeat line, for live activity. */
+    public static final String PULSE = "M3 12h4l3-7 4 14 3-7h4";
+    /** A hub with two spokes, for relationships. */
+    public static final String NETWORK = "M12 4a2 2 0 1 0 0 4a2 2 0 1 0 0-4M5 16a2 2 0 1 0 0 4a2 2 0 1 0 0-4"
+            + "M19 16a2 2 0 1 0 0 4a2 2 0 1 0 0-4M12 8v4M12 12l-6 4M12 12l6 4";
+
+    /** Question mark in a circle, for help. */
+    public static final String HELP = "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3"
+            + "c-.6.3-1 .9-1 1.6v.6M12 17v.01";
+
     public static final String TARGET = "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 11.5a.5.5 0 1 0 0 1a.5.5 0 1 0 0-1";
 
     /** A stroked line icon at the given size and colour. */

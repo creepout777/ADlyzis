@@ -56,10 +56,10 @@ public class MockIncidentService implements IncidentService {
                     "10:06", "INC-2026-0016", "SOC Analyst", "sealed"),
             new EvidenceItem("EV-047", "graph-snapshot-0900.json", "Graph snapshot", "96 KB",
                     "8f1a4d7c0b3e6f9a2d5c8b1e4f7a0d3c6b9e2f5a8d1c4b7e0f3a6d9c2b5e8f1",
-                    "09:00", "INC-2026-0017", "Sentinel", "sealed"),
+                    "09:00", "INC-2026-0017", "ADlyzis", "sealed"),
             new EvidenceItem("EV-048", "model-score-john.doe.json", "Model output", "1.2 KB",
                     "6b9e2f5a8d1c4b7e0f3a6d9c2b5e8f1a4d7c0b3e6f9a2d5c8b1e4f7a0d3c6b9",
-                    "09:05", "INC-2026-0017", "Sentinel", "sealed"));
+                    "09:05", "INC-2026-0017", "ADlyzis", "sealed"));
 
     @Override
     public String age(String incidentId) {
@@ -156,7 +156,7 @@ public class MockIncidentService implements IncidentService {
                         "192.168.100.23", "info", 100111, "tcp 445 to DC01"),
                 new WazuhEvent("08:52:30", 4769, "Kerberos service ticket", "john.doe", "DC01",
                         "192.168.100.23", "high", 100102, "Service ticket pattern never seen before"),
-                new WazuhEvent("09:05:00", 0, "Model score", "john.doe", "-", "Sentinel",
+                new WazuhEvent("09:05:00", 0, "Model score", "john.doe", "-", "ADlyzis",
                         "high", 0, "Risk 82, confidence 0.81"));
     }
 

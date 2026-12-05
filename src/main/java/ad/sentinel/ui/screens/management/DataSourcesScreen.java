@@ -31,7 +31,7 @@ public class DataSourcesScreen extends Screen {
     @Override
     protected String pageSubtitle() {
         return "Sysmon and the Wazuh agent run on every Windows machine. "
-                + "Sentinel AD reads their events from Wazuh.";
+                + "ADlyzis reads their events from Wazuh.";
     }
 
     @Override

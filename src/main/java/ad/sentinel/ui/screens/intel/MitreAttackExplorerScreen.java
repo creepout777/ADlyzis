@@ -35,7 +35,7 @@ public class MitreAttackExplorerScreen extends Screen {
 
     @Override
     protected String pageSubtitle() {
-        return "AD-relevant techniques and how well Sentinel AD detects them today.";
+        return "AD-relevant techniques and how well ADlyzis detects them today.";
     }
 
     @Override

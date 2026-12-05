@@ -5,6 +5,7 @@ import ad.sentinel.ui.Motion;
 import ad.sentinel.ui.Theme;
 import ad.sentinel.ui.components.GlassCard;
 import ad.sentinel.ui.components.Icons;
+import ad.sentinel.ui.components.Logo;
 import ad.sentinel.ui.components.Ui;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -32,10 +33,10 @@ import java.util.function.Consumer;
  */
 public class Sidebar extends GlassCard {
 
-    private static final double ITEM_HEIGHT = 31;
+    private static final double ITEM_HEIGHT = 34;
 
     private final Map<Route, Button> items = new EnumMap<>(Route.class);
-    private final Map<Route, Circle> dots = new EnumMap<>(Route.class);
+    private final Map<Route, Node> glyphs = new EnumMap<>(Route.class);
     private final Region pill = new Region();
     private final Pane itemLayer = new Pane();
     private final VBox groups = new VBox(14);
@@ -51,11 +52,13 @@ public class Sidebar extends GlassCard {
         /* 236 cut off the longest route names ("Attack Story Reconstruction",
            "AI Investigation Assistant", "Privilege Drift Observatory"); 252 fits
            every one of them at the nav font size. */
-        setMinWidth(252);
-        setPrefWidth(252);
-        setMaxWidth(252);
+        setMinWidth(272);
+        setPrefWidth(272);
+        setMaxWidth(272);
 
-        getChildren().add(accountButton(user));
+        HBox brand = Logo.lockup();
+        brand.setPadding(new Insets(2, 6, 4, 6));
+        getChildren().addAll(brand, accountButton(user));
 
         pill.getStyleClass().add("nav-pill");
         pill.setPrefHeight(ITEM_HEIGHT);
@@ -117,11 +120,18 @@ public class Sidebar extends GlassCard {
         button.setTooltip(Ui.tip(user.account() + " · " + user.role()));
         content.prefWidthProperty().bind(button.widthProperty().subtract(22));
 
-        javafx.scene.control.ContextMenu menu = new javafx.scene.control.ContextMenu(
-                new javafx.scene.control.MenuItem(user.displayName() + " · " + user.role()),
-                new javafx.scene.control.MenuItem("Switch to Tier 1 view"),
-                new javafx.scene.control.MenuItem("Sign out"));
-        button.setOnAction(e -> menu.show(button, javafx.geometry.Side.BOTTOM, 0, 6));
+        button.setOnAction(e -> {
+            ad.sentinel.ui.components.GlassPopover[] owner = new ad.sentinel.ui.components.GlassPopover[1];
+            VBox list = new VBox(2,
+                    ad.sentinel.ui.components.GlassPopover.header(user.account().toUpperCase(), null),
+                    ad.sentinel.ui.components.GlassPopover.item(Icons.USER, user.displayName(),
+                            user.role(), null, owner),
+                    ad.sentinel.ui.components.GlassPopover.item(Icons.EYE, "Switch to Tier 1 view",
+                            "See the app with Tier 1 permissions", null, owner),
+                    ad.sentinel.ui.components.GlassPopover.divider(),
+                    ad.sentinel.ui.components.GlassPopover.item(Icons.LOCK, "Sign out", null, null, owner));
+            owner[0] = ad.sentinel.ui.components.GlassPopover.belowLeft(button, list, 240);
+        });
         return button;
     }
 
@@ -155,7 +165,7 @@ public class Sidebar extends GlassCard {
     private Node groupLabel(NavGroup group) {
         Node chevron = Icons.icon(Icons.CHEVRON_RIGHT, 12, Theme.FAINT, 2.2);
         chevrons.put(group, chevron);
-        HBox box = new HBox(7, Icons.icon(group.iconPath(), 12, Theme.MUTED, 1.9),
+        HBox box = new HBox(10, groupBadge(group),
                 Ui.lbl(group.label().toUpperCase(), "nav-group-label"), Ui.grow(), chevron);
         box.setAlignment(Pos.CENTER_LEFT);
         box.setPadding(new Insets(6, 10, 6, 10));
@@ -220,12 +230,11 @@ public class Sidebar extends GlassCard {
     }
 
     private Button navItem(Route route, int incidentBadge, Consumer<Route> onNavigate) {
-        Circle dot = new Circle(3, Theme.PRIMARY);
-        dot.setOpacity(0);
-        dots.put(route, dot);
+        Node glyph = Icons.icon(iconFor(route), 16, Theme.MUTED, 1.9);
+        glyphs.put(route, glyph);
 
         Label label = new Label(route.title());
-        HBox content = new HBox(9, dot, label);
+        HBox content = new HBox(10, glyphSlot(glyph), label);
         content.setAlignment(Pos.CENTER_LEFT);
         if (route == Route.INCIDENTS && incidentBadge > 0) {
             content.getChildren().addAll(Ui.grow(), Ui.lbl(String.valueOf(incidentBadge), "nav-badge"));
@@ -243,14 +252,75 @@ public class Sidebar extends GlassCard {
         return button;
     }
 
-    /** Moves the pill and the blue dot to the new route. */
+    /** Fixed-size cell so every label starts at the same x whatever the glyph's shape. */
+    private static StackPane glyphSlot(Node glyph) {
+        StackPane slot = new StackPane(glyph);
+        slot.setMinSize(18, 18);
+        slot.setPrefSize(18, 18);
+        slot.setMaxSize(18, 18);
+        return slot;
+    }
+
+    /** Group icon: a bigger glyph on a soft tinted tile. */
+    private static Node groupBadge(NavGroup group) {
+        StackPane tile = new StackPane(Icons.icon(group.iconPath(), 18, Theme.PRIMARY, 2));
+        tile.setMinSize(30, 30);
+        tile.setPrefSize(30, 30);
+        tile.setMaxSize(30, 30);
+        tile.setStyle("-fx-background-color: rgba(21,101,192,0.12); -fx-background-radius: 9;");
+        return tile;
+    }
+
+    private static void tint(Node glyph, Color color) {
+        if (glyph instanceof Group g && !g.getChildren().isEmpty()
+                && g.getChildren().get(0) instanceof javafx.scene.shape.Shape shape) {
+            shape.setStroke(color);
+        }
+    }
+
+    private static String iconFor(Route route) {
+        return switch (route) {
+            case COMMAND_CENTER -> Icons.CMD;
+            case LIVE_THREAT_MONITOR -> Icons.PULSE;
+            case AD_UNIVERSE -> Icons.DOMAIN;
+            case IDENTITY_EXPLORER -> Icons.USER;
+            case DEVICE_EXPLORER -> Icons.MONITOR;
+            case RELATIONSHIP_EXPLORER -> Icons.NETWORK;
+            case DETECTION_ENGINE -> Icons.SHIELD;
+            case BEHAVIOR_ANALYTICS -> Icons.GRAPH;
+            case CREDENTIAL_THREATS -> Icons.KEY;
+            case PRIVILEGE_MONITORING -> Icons.EYE;
+            case ATTACK_PATH_INTELLIGENCE -> Icons.EXPOSURE;
+            case BLAST_RADIUS_SIMULATOR -> Icons.TARGET;
+            case TEMPORAL_GRAPH -> Icons.CLOCK;
+            case ATTACK_SURFACE_EXPLORER -> Icons.SERVER;
+            case INCIDENTS -> Icons.ALERT;
+            case ATTACK_STORY_RECONSTRUCTION -> Icons.FILE;
+            case FORENSIC_TIMELINE -> Icons.SEARCH;
+            case EVIDENCE_VAULT -> Icons.LOCK;
+            case AI_INVESTIGATION_ASSISTANT -> Icons.SPARK;
+            case THREAT_INTELLIGENCE -> Icons.INTELLIGENCE;
+            case MITRE_ATTACK_EXPLORER -> Icons.FILTER;
+            case DETECTION_COVERAGE -> Icons.CHECK;
+            case ATTACK_SIMULATION -> Icons.PLAY;
+            case IDENTITY_DECEPTION_LAB -> Icons.USERS;
+            case PRIVILEGE_DRIFT_OBSERVATORY -> Icons.REFRESH;
+            case REPORTS -> Icons.DOWNLOAD;
+            case DATA_SOURCES -> Icons.DATABASE;
+            case SENSOR_MANAGEMENT -> Icons.BUILDING;
+            case SETTINGS_RBAC -> Icons.MANAGEMENT;
+            default -> Icons.CMD;
+        };
+    }
+
+    /** Moves the pill and tints the active icon to the new route. */
     public void setActive(Route route) {
         if (route == null || !items.containsKey(route)) {
             return;
         }
         if (active != null) {
             items.get(active).getStyleClass().remove("nav-item-selected");
-            dots.get(active).setOpacity(0);
+            tint(glyphs.get(active), Theme.MUTED);
         }
         active = route;
         if (!open.getOrDefault(route.group(), false)) {
@@ -260,7 +330,7 @@ public class Sidebar extends GlassCard {
         }
         Button item = items.get(route);
         item.getStyleClass().add("nav-item-selected");
-        dots.get(route).setOpacity(1);
+        tint(glyphs.get(route), Theme.PRIMARY);
 
         placePill(true);
     }

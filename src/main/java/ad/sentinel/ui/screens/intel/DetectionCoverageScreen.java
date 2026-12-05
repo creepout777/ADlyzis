@@ -30,7 +30,7 @@ public class DetectionCoverageScreen extends Screen {
 
     @Override
     protected String pageSubtitle() {
-        return "Sentinel AD knows its own limits: what is monitored, tested and still missing.";
+        return "ADlyzis knows its own limits: what is monitored, tested and still missing.";
     }
 
     @Override

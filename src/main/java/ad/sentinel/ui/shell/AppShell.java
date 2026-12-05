@@ -45,6 +45,15 @@ public class AppShell extends StackPane {
                 navigator.register(route, () -> ScreenFactory.create(route));
             }
         }
+
+        /* one source of truth: whatever opened the page (sidebar, an in-page link,
+           a notification, Alt+Left), the sidebar and title follow the navigator */
+        navigator.currentProperty().addListener((o, was, now) -> {
+            if (now != null) {
+                sidebar.setActive(now);
+                topBar.show(now);
+            }
+        });
     }
 
     private void navigate(Route route) {
@@ -52,8 +61,6 @@ public class AppShell extends StackPane {
             return;
         }
         navigator.go(route);
-        sidebar.setActive(route);
-        topBar.show(route);
     }
 
     /** Opens the first screen; called once the loading sequence finishes. */
@@ -75,8 +82,5 @@ public class AppShell extends StackPane {
             return;
         }
         navigator.goBack();
-        Route route = navigator.current();
-        sidebar.setActive(route);
-        topBar.show(route);
     }
 }

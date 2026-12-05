@@ -62,7 +62,7 @@ public class ForensicTimelineScreen extends Screen {
                         event -> event.eventId() == 4728 || event.eventId() == 5136),
                 lane("Kerberos", events, Theme.AMBER_DEEP,
                         event -> event.eventId() == 4769 || event.eventId() == 4768),
-                lane("Sentinel correlation", events, Theme.RED,
+                lane("ADlyzis correlation", events, Theme.RED,
                         event -> "high".equals(event.severity())));
 
         GlassCard card = GlassCard.titled("Signals by source",

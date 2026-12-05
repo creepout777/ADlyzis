@@ -8,7 +8,7 @@
   <artifactId>sentinel-frontend</artifactId>
   <version>0.1.0</version>
   <packaging>jar</packaging>
-  <name>Sentinel AD — JavaFX frontend</name>
+  <name>ADlyzis — JavaFX frontend</name>
 
   <properties>
     <maven.compiler.release>21</maven.compiler.release>

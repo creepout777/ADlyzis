@@ -41,7 +41,7 @@ public class SettingsRbacScreen extends Screen {
 
     @Override
     protected String pageSubtitle() {
-        return "Roles mapped to AD groups, and an audit trail of every action in Sentinel AD.";
+        return "Roles mapped to AD groups, and an audit trail of every action in ADlyzis.";
     }
 
     @Override
