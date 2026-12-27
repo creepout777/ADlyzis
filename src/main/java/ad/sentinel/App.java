@@ -80,7 +80,9 @@ public class App extends Application {
         shell = new AppShell();
         root.getChildren().setAll(shell);
         shell.topBar().installSearchShortcut(root.getScene());
-        shell.start(Route.COMMAND_CENTER);
+        var initialRoute = System.getProperty("adlyzis.wazuh.alerts", "").isBlank()
+                ? Route.COMMAND_CENTER : Route.LIVE_THREAT_MONITOR;
+        shell.start(initialRoute);
     }
 
     public static void main(String[] args) {

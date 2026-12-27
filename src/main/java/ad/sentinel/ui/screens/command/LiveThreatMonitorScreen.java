@@ -1,6 +1,7 @@
 package ad.sentinel.ui.screens.command;
 
 import ad.sentinel.service.Services;
+import ad.sentinel.service.WazuhAlertFeed;
 import ad.sentinel.service.mock.Lab;
 import ad.sentinel.ui.Theme;
 import ad.sentinel.ui.components.Charts;
@@ -16,7 +17,11 @@ import javafx.scene.control.Button;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
+import javafx.util.Duration;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -34,6 +39,10 @@ public class LiveThreatMonitorScreen extends Screen {
             new String[]{"Time", "Level", "Event ID", "Description", "Account", "Host", ""},
             new double[]{0.11, 0.07, 0.09, 0.26, 0.19, 0.1, 0.12});
     private String filter = "All";
+    private final String feedPath = System.getProperty("adlyzis.wazuh.alerts", "");
+    private final WazuhAlertFeed feed = feedPath.isBlank() ? null : new WazuhAlertFeed(feedPath);
+    private WazuhAlertFeed.Snapshot snapshot;
+    private boolean paused;
 
     @Override
     public Route route() {
@@ -47,11 +56,25 @@ public class LiveThreatMonitorScreen extends Screen {
 
     @Override
     protected String pageSubtitle() {
-        return "Wazuh alerts from the 4 lab machines, enriched with identity context.";
+        return feed == null ? "Demo data · sample Wazuh alerts."
+                : "WS01 failed sign-ins · real Wazuh alerts collected over SSH · timestamps in UTC.";
     }
 
     @Override
     protected Node[] actions() {
+        if (feed != null) {
+            Button pause = Ui.quiet("Pause stream");
+            pause.setOnAction(e -> {
+                paused = !paused;
+                pause.setText(paused ? "Resume stream" : "Pause stream");
+                if (paused) {
+                    liveChipHolder.getChildren().setAll(Chip.badge("Paused", Chip.Tone.GREY));
+                } else {
+                    refreshFeed();
+                }
+            });
+            return new Node[]{pause};
+        }
         HBox tabs = new HBox(4);
         tabs.getStyleClass().add("segmented");
         String[] names = {"All", "4624", "4625", "4769", "Level ≥ 10"};
@@ -83,6 +106,21 @@ public class LiveThreatMonitorScreen extends Screen {
 
     @Override
     protected List<Node> rows() {
+        if (feed != null) {
+            refreshFeed();
+            GlassCard card = GlassCard.titledWith("Wazuh event stream", "Windows Security · 4625 · WS01",
+                    liveChipHolder, feedMessage, stream);
+            var refresh = new Timeline(new KeyFrame(Duration.seconds(3), e -> refreshFeed()));
+            refresh.setCycleCount(Timeline.INDEFINITE);
+            card.sceneProperty().addListener((observable, oldScene, newScene) -> {
+                if (newScene == null) {
+                    refresh.stop();
+                } else {
+                    refresh.play();
+                }
+            });
+            return List.of(card);
+        }
         return List.of(kpis(), row(streamCard(), rightColumn()));
     }
 
@@ -123,6 +161,32 @@ public class LiveThreatMonitorScreen extends Screen {
     }
 
     private final javafx.scene.layout.StackPane liveChipHolder = new javafx.scene.layout.StackPane();
+    private final javafx.scene.control.Label feedMessage = Ui.caption("");
+
+    private void refreshFeed() {
+        if (paused) {
+            return;
+        }
+        boolean available;
+        try {
+            var next = feed.read();
+            if (snapshot == null || !snapshot.refreshed().equals(next.refreshed())) {
+                snapshot = next;
+                fillStream();
+            }
+            available = next.recent();
+        } catch (IOException e) {
+            available = false;
+        }
+        if (available) {
+            liveChipHolder.getChildren().setAll(Chip.badge("Live · Wazuh", Chip.Tone.GREEN));
+            feedMessage.setText(snapshot.rows().isEmpty() ? "No matching alerts received." : "Account names are redacted.");
+        } else {
+            liveChipHolder.getChildren().setAll(Chip.badge("Feed unavailable", Chip.Tone.GREY));
+            feedMessage.setText(snapshot == null ? "Waiting for the Wazuh SSH collector."
+                    : "Showing the last verified Wazuh snapshot from " + snapshot.refreshed() + ".");
+        }
+    }
 
     private GlassCard streamCard() {
         fillStream();
@@ -136,19 +200,20 @@ public class LiveThreatMonitorScreen extends Screen {
     /** Swaps the Live chip for a paused one; the stream rows are mock data. */
     private void setStreamLive(boolean live) {
         liveChipHolder.getChildren().setAll(live
-                ? Chip.withLeading(Ui.liveDot(Theme.GREEN), "Live", Chip.Tone.GREEN)
+                ? Chip.badge("Demo", Chip.Tone.GREY)
                 : Chip.badge("Paused", Chip.Tone.GREY));
     }
 
     private void fillStream() {
         stream.getChildren().removeIf(node -> node.getStyleClass().contains("data-table-row"));
-        boolean first = true;
-        for (String[] row : Services.wazuh().streamRows()) {
+        var rows = feed == null ? Services.wazuh().streamRows() : snapshot.rows();
+        for (String[] row : rows) {
             if (!matches(row)) {
                 continue;
             }
             int level = Integer.parseInt(row[1].substring(1));
             Button triage = Ui.quiet("Triage");
+            triage.setDisable(feed != null);
             triage.setTooltip(Ui.tip("Open " + row[2] + " at " + row[0] + " in the investigation view"));
             stream.row(
                     Ui.mono(row[0], "small"),
@@ -159,9 +224,6 @@ public class LiveThreatMonitorScreen extends Screen {
                     Ui.row(8, Ui.initials(row[5], Ui.risk(level * 8), row[4]), Ui.lbl(row[4], "small", "t-blue")),
                     Ui.mono(row[6], "small"),
                     triage);
-            if (first) {
-                first = false;
-            }
         }
     }
 
