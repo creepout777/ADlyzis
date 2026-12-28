@@ -1,5 +1,6 @@
 module ad.sentinel {
     requires javafx.controls;
+    requires java.net.http;
 
     exports ad.sentinel;
     exports ad.sentinel.model;

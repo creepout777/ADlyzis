@@ -1,5 +1,6 @@
 package ad.sentinel;
 
+import ad.sentinel.service.WazuhAlertFeed;
 import ad.sentinel.ui.Motion;
 import ad.sentinel.ui.Theme;
 import ad.sentinel.ui.components.Logo;
@@ -80,7 +81,7 @@ public class App extends Application {
         shell = new AppShell();
         root.getChildren().setAll(shell);
         shell.topBar().installSearchShortcut(root.getScene());
-        var initialRoute = System.getProperty("adlyzis.wazuh.alerts", "").isBlank()
+        var initialRoute = !WazuhAlertFeed.configured()
                 ? Route.COMMAND_CENTER : Route.LIVE_THREAT_MONITOR;
         shell.start(initialRoute);
     }

@@ -13,7 +13,9 @@ import ad.sentinel.ui.components.Ui;
 import ad.sentinel.ui.shell.Route;
 import ad.sentinel.ui.shell.Screen;
 import javafx.scene.Node;
+import javafx.application.Platform;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
@@ -24,6 +26,9 @@ import javafx.util.Duration;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.TreeSet;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 
 /** Live Threat Monitor, from {@code mockups/S-Live-Threat-Monitor.dc.html}. */
 public class LiveThreatMonitorScreen extends Screen {
@@ -39,10 +44,18 @@ public class LiveThreatMonitorScreen extends Screen {
             new String[]{"Time", "Level", "Event ID", "Description", "Account", "Host", ""},
             new double[]{0.11, 0.07, 0.09, 0.26, 0.19, 0.1, 0.12});
     private String filter = "All";
-    private final String feedPath = System.getProperty("adlyzis.wazuh.alerts", "");
-    private final WazuhAlertFeed feed = feedPath.isBlank() ? null : new WazuhAlertFeed(feedPath);
+    private final boolean liveConfigured = WazuhAlertFeed.configured();
+    private final boolean sharedConfigured = WazuhAlertFeed.sharedConfigured();
+    private final ComboBox<FeedChoice> feedScope = new ComboBox<>();
+    private static final FeedChoice ALL = new FeedChoice(WazuhAlertFeed.Scope.ALL, "All permitted machines");
     private WazuhAlertFeed.Snapshot snapshot;
     private boolean paused;
+    private boolean refreshing;
+    private WazuhAlertFeed feed;
+
+    private record FeedChoice(WazuhAlertFeed.Scope scope, String label) {
+        @Override public String toString() { return label; }
+    }
 
     @Override
     public Route route() {
@@ -56,13 +69,13 @@ public class LiveThreatMonitorScreen extends Screen {
 
     @Override
     protected String pageSubtitle() {
-        return feed == null ? "Demo data · sample Wazuh alerts."
-                : "WS01 failed sign-ins · real Wazuh alerts collected over SSH · timestamps in UTC.";
+        return liveConfigured ? "Windows failed sign-ins · real Wazuh alerts · timestamps in UTC."
+                : "Demo data · sample Wazuh alerts.";
     }
 
     @Override
     protected Node[] actions() {
-        if (feed != null) {
+        if (liveConfigured) {
             Button pause = Ui.quiet("Pause stream");
             pause.setOnAction(e -> {
                 paused = !paused;
@@ -73,6 +86,23 @@ public class LiveThreatMonitorScreen extends Screen {
                     refreshFeed();
                 }
             });
+            if (sharedConfigured) {
+                feedScope.setAccessibleText("Wazuh agent or group");
+                feedScope.getItems().setAll(ALL);
+                feedScope.setValue(ALL);
+                feedScope.setOnAction(e -> {
+                    if (feedScope.getValue() != null) {
+                        snapshot = null;
+                        fillStream();
+                        if (!paused) {
+                            liveChipHolder.getChildren().setAll(Chip.badge("Loading feed", Chip.Tone.GREY));
+                            feedMessage.setText("Loading alerts for the selected machines.");
+                        }
+                        refreshFeed();
+                    }
+                });
+                return new Node[]{feedScope, pause};
+            }
             return new Node[]{pause};
         }
         HBox tabs = new HBox(4);
@@ -106,11 +136,11 @@ public class LiveThreatMonitorScreen extends Screen {
 
     @Override
     protected List<Node> rows() {
-        if (feed != null) {
+        if (liveConfigured) {
             refreshFeed();
-            GlassCard card = GlassCard.titledWith("Wazuh event stream", "Windows Security · 4625 · WS01",
+            GlassCard card = GlassCard.titledWith("Wazuh event stream", "Windows Security · 4625",
                     liveChipHolder, feedMessage, stream);
-            var refresh = new Timeline(new KeyFrame(Duration.seconds(3), e -> refreshFeed()));
+            var refresh = new Timeline(new KeyFrame(Duration.seconds(sharedConfigured ? 8 : 3), e -> refreshFeed()));
             refresh.setCycleCount(Timeline.INDEFINITE);
             card.sceneProperty().addListener((observable, oldScene, newScene) -> {
                 if (newScene == null) {
@@ -164,26 +194,86 @@ public class LiveThreatMonitorScreen extends Screen {
     private final javafx.scene.control.Label feedMessage = Ui.caption("");
 
     private void refreshFeed() {
-        if (paused) {
+        if (paused || refreshing) {
             return;
         }
-        boolean available;
         try {
-            var next = feed.read();
+            if (feed == null) {
+                feed = WazuhAlertFeed.configuredFeed();
+            }
+        } catch (IllegalArgumentException e) {
+            liveChipHolder.getChildren().setAll(Chip.badge("Feed unavailable", Chip.Tone.GREY));
+            feedMessage.setText("Check the Wazuh feed URL and access token.");
+            return;
+        }
+        refreshing = true;
+        var scope = selectedScope();
+        CompletableFuture.supplyAsync(() -> {
+            try {
+                return feed.read(scope);
+            } catch (IOException e) {
+                throw new CompletionException(e);
+            }
+        }).whenComplete((next, error) -> Platform.runLater(() -> {
+            refreshing = false;
+            if (!paused) {
+                if (!scope.equals(selectedScope())) {
+                    refreshFeed();
+                    return;
+                }
+                if (error != null && error.getCause() instanceof WazuhAlertFeed.AccessDenied) {
+                    snapshot = null;
+                    updateScopes(List.of());
+                    fillStream();
+                    liveChipHolder.getChildren().setAll(Chip.badge("Access denied", Chip.Tone.GREY));
+                    feedMessage.setText("Check your feed token or select a permitted machine.");
+                    return;
+                }
+                updateFeed(error == null ? next : null);
+            }
+        }));
+    }
+
+    private WazuhAlertFeed.Scope selectedScope() {
+        return feedScope.getValue() == null ? WazuhAlertFeed.Scope.ALL : feedScope.getValue().scope();
+    }
+
+    private void updateScopes(List<WazuhAlertFeed.Agent> agents) {
+        var groups = new TreeSet<String>();
+        agents.forEach(agent -> groups.addAll(agent.groups()));
+        var choices = new ArrayList<FeedChoice>();
+        choices.add(ALL);
+        groups.forEach(group -> choices.add(new FeedChoice(
+                new WazuhAlertFeed.Scope("group", group), "Group · " + group)));
+        agents.forEach(agent -> choices.add(new FeedChoice(
+                new WazuhAlertFeed.Scope("agent", agent.id()), agent.name() + " · " + agent.id())));
+        if (!feedScope.getItems().equals(choices)) {
+            var current = selectedScope();
+            var listener = feedScope.getOnAction();
+            feedScope.setOnAction(null);
+            feedScope.getItems().setAll(choices);
+            feedScope.setValue(choices.stream().filter(choice -> choice.scope().equals(current))
+                    .findFirst().orElse(ALL));
+            feedScope.setOnAction(listener);
+        }
+    }
+
+    private void updateFeed(WazuhAlertFeed.Snapshot next) {
+        if (next != null) {
+            if (sharedConfigured) {
+                updateScopes(next.agents());
+            }
             if (snapshot == null || !snapshot.refreshed().equals(next.refreshed())) {
                 snapshot = next;
                 fillStream();
             }
-            available = next.recent();
-        } catch (IOException e) {
-            available = false;
         }
-        if (available) {
+        if (next != null && next.recent()) {
             liveChipHolder.getChildren().setAll(Chip.badge("Live · Wazuh", Chip.Tone.GREEN));
             feedMessage.setText(snapshot.rows().isEmpty() ? "No matching alerts received." : "Account names are redacted.");
         } else {
             liveChipHolder.getChildren().setAll(Chip.badge("Feed unavailable", Chip.Tone.GREY));
-            feedMessage.setText(snapshot == null ? "Waiting for the Wazuh SSH collector."
+            feedMessage.setText(snapshot == null ? "Waiting for the Wazuh feed."
                     : "Showing the last verified Wazuh snapshot from " + snapshot.refreshed() + ".");
         }
     }
@@ -206,14 +296,15 @@ public class LiveThreatMonitorScreen extends Screen {
 
     private void fillStream() {
         stream.getChildren().removeIf(node -> node.getStyleClass().contains("data-table-row"));
-        var rows = feed == null ? Services.wazuh().streamRows() : snapshot.rows();
+        var rows = liveConfigured ? (snapshot == null ? List.<String[]>of() : snapshot.rows())
+                : Services.wazuh().streamRows();
         for (String[] row : rows) {
             if (!matches(row)) {
                 continue;
             }
             int level = Integer.parseInt(row[1].substring(1));
             Button triage = Ui.quiet("Triage");
-            triage.setDisable(feed != null);
+            triage.setDisable(liveConfigured);
             triage.setTooltip(Ui.tip("Open " + row[2] + " at " + row[0] + " in the investigation view"));
             stream.row(
                     Ui.mono(row[0], "small"),
