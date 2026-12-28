@@ -263,7 +263,7 @@ To connect a real data source, implement the matching interface in `service/` (f
 - **Live Threat Monitor** can display real Windows failed sign-ins for permitted Wazuh agents through the shared HTTPS feed. Other screens use the demo data in `service/mock/Lab.java`.
 - The desktop sign-in screen is a demo entry point. The shared Wazuh feed authenticates an individual token and checks its permitted Wazuh groups. LDAP sign-in remains planned.
 - The lab environment (Wazuh, DC01, WS01) runs on AWS. Access details are shared privately with the group, not in this repository.
-- See the [Wazuh rollout guide](docs/live-wazuh-demo.md) for the Windows ZIP, token onboarding, and the lab data flow.
+- See the [Wazuh rollout guide](docs/live-wazuh-demo.md) for running the desktop client from source, token onboarding, and the lab data flow.
 
 ## Secrets
 
