@@ -73,19 +73,46 @@ validation on port 80 and allow authorized client networks to reach port 8443.
 
 ### Connect a Windows desktop client
 
-Run these commands from the repository root. Replace `HOSTNAME` with the
-shared HTTPS hostname and enter your individual feed token at the masked prompt.
+**From the portable ZIP.** Extract the entire archive, run
+`Start-ADlyzis.cmd`, and enter the individual feed token from Infisical.
+Leave the fields blank and click **Sign in** in ADlyzis. The ZIP includes the
+Windows x64 Java runtime and the configured HTTPS feed.
+
+To build the ZIP on Windows, use an x64 JDK 21 or newer and the Windows x64
+JavaFX 21 SDK. From the repository root:
+
+```powershell
+.\scripts\Build-ADlyzisDesktop.ps1 -FeedUrl 'https://HOSTNAME:8443/api/wazuh/alerts' -JavaFxModulePath 'C:\path\to\javafx-sdk-21\lib'
+```
+
+Set `JAVA_HOME` first or pass `-JavaHome`. The ZIP is written under
+`target/desktop` by default. Its launcher gets the token from the current
+process environment or requests it at a masked prompt.
+
+**From source.** Run these commands from the repository root. Replace the
+URL with the shared endpoint and enter your individual token.
 
 ```powershell
 $secret = Read-Host 'ADlyzis feed token' -AsSecureString
 $env:ADLYZIS_WAZUH_TOKEN = [System.Net.NetworkCredential]::new('', $secret).Password
-$env:JDK_JAVA_OPTIONS = '-Dadlyzis.wazuh.url=https://HOSTNAME/api/wazuh/alerts'
+$env:JDK_JAVA_OPTIONS = '-Dadlyzis.wazuh.url=https://HOSTNAME:8443/api/wazuh/alerts'
 .\mvnw.cmd javafx:run
 ```
 
 After sign-in, look for **Live · Wazuh** and select a permitted group or agent.
 The monitor labels an unavailable feed and dates a retained snapshot. A refused
 request clears the alert rows.
+
+### Onboard a collaborator
+
+1. Verify the person's Infisical account and assign the needed Wazuh group.
+   The lab's `default` group currently contains WS01 and DC01.
+2. Create one feed token and store it in an Infisical share restricted to
+   that recipient. Send the share link privately. Store the token's SHA-256
+   digest and allowed groups in the server access file, then restart the
+   feed service. Remove the grant and restart to revoke the token.
+3. Verify the person's public IPv4 address is allowed on TCP 8443 and send
+   the same desktop ZIP to each collaborator. Each person uses their own token.
 
 ### Lab validation
 
