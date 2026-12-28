@@ -41,7 +41,8 @@ unless another group is set.
 
 ### Add a person
 
-1. Generate a random token for them and share it with that person only.
+1. Generate a random token and store it in an Infisical share restricted to that
+   person. Add the share link to `/desktop-tokens`.
 2. Add its SHA-256 digest and their groups to the access file, then restart the
    feed service.
 3. Allow their public IP address on TCP 8443 in the AWS security group.
@@ -50,7 +51,7 @@ unless another group is set.
 ### Remove a person
 
 Delete their entry from the access file and restart the feed service. Then remove
-their AWS rule and their token in Infisical.
+their AWS rule, their Infisical share and its link in `/desktop-tokens`.
 
 ## Planned: AD accounts (not built yet)
 
@@ -77,12 +78,11 @@ never values.
 | `/aapanel` | aaPanel URL and login |
 | `/ad` | Domain accounts, including the read-only `adlyzis-ro` |
 | `/db` | PostgreSQL connection and password |
-| `/desktop-tokens` | Feed tokens (to be confirmed) |
+| `/desktop-tokens` | One link per person to their feed token. Each link opens only for that person's Infisical account. |
 | `/machines` | Machine access: SSH key, Windows accounts (to be confirmed) |
 | `/wazuh` | Wazuh dashboard, API and indexer accounts |
 
 **To be confirmed:** the folder and secret name that hold the access file's path.
 
-Two things bypass the machine limits, so restrict them:
-- another person's token, if they can open it in Infisical
-- the lab SSH key and the shared Wazuh accounts
+The lab SSH key and the shared Wazuh accounts bypass the machine limits, so give
+them to admins only. Never share a token link without restricting it to one person.
