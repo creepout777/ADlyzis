@@ -1,11 +1,13 @@
-# Live Threat Monitor
+# Wazuh feed
 
-## Shared Wazuh feed
+How real events reach Live Threat Monitor, and how to run the feed.
+For who can see what, see [access.md](access.md).
+
+## How it works
 
 The JavaFX client reads sanitized Windows Security event 4625 alerts through the
 shared ADlyzis service. The service joins the Wazuh Manager inventory to Wazuh
-Indexer results by agent ID. Wazuh keeps the raw alerts. PostgreSQL serves
-ADlyzis application data, including incidents and reports.
+Indexer results by agent ID. Wazuh keeps the raw alerts.
 
 ```mermaid
 flowchart LR
@@ -19,16 +21,16 @@ flowchart LR
     Proxy -->|"Sanitized alerts"| Desktop["ADlyzis JavaFX clients"]
 ```
 
-### Add a device
+## Add a device
 
 1. Enroll its Wazuh agent, verify it is active, and assign it to a group
    such as `windows-dc` or `windows-workstations`.
 2. Apply the corresponding Windows Security event collection and audit policy.
-3. Grant operators access to the appropriate group. The agent appears in the
+3. [Give people access](access.md#choose-which-machines-a-person-sees) to the group. The agent appears in the
    selector on the next inventory refresh, even when it has zero matching alerts.
    No application update is required for new agents in a permitted group.
 
-### Configure the service
+## Configure the service
 
 Run `scripts/serve-wazuh-alerts.py --access-file /path/to/access.json` centrally
 with Python 3.11 or later. The service listens on loopback port 8766 by default.
@@ -43,19 +45,8 @@ for the selected scope.
 | `WAZUH_INDEXER_USER`, `WAZUH_INDEXER_PASSWORD` | Read-only service account scoped to alert indexes and the fields consumed by the feed |
 | `WAZUH_ALERT_INDEX` | Optional index pattern. Default is `wazuh-alerts-4.x-*` |
 
-Map each operator to an individual, randomly generated token. Store only its
-SHA-256 digest in the server access file and assign the allowed Wazuh groups.
-Protect the file with server-side permissions and deliver the token through the
-team secret manager. Restart the service after changing the access file.
-
-```json
-{
-  "operator-name": {
-    "token_sha256": "<64 lowercase hex characters>",
-    "groups": ["windows-workstations"]
-  }
-}
-```
+The access file lists each person's token digest and groups. Its format and how to
+change it are in [access.md](access.md).
 
 Publish only `GET /api/wazuh/alerts` through the team's HTTPS reverse proxy.
 Forward the Authorization header to `127.0.0.1:8766`. Use a certificate trusted
@@ -71,7 +62,7 @@ then enable the TLS server. Use `/var/lib/adlyzis-acme` as the ACME webroot and
 reload Nginx on successful renewal. The AWS security group must permit ACME
 validation on port 80 and allow authorized client networks to reach port 8443.
 
-### Connect a Windows desktop client
+## Start the app with the live feed
 
 Use JDK 21 or newer and run these commands from the repository root.
 Replace the URL with the shared endpoint and enter your individual token.
@@ -83,22 +74,21 @@ $env:JDK_JAVA_OPTIONS = '-Dadlyzis.wazuh.url=https://HOSTNAME:8443/api/wazuh/ale
 .\mvnw.cmd javafx:run
 ```
 
-After sign-in, look for **Live · Wazuh** and select a permitted group or agent.
+The username and password are not checked yet, so leave them blank and click
+**Sign in**. Then look for **Live · Wazuh** and select a permitted group or agent.
 The monitor labels an unavailable feed and dates a retained snapshot. A refused
 request clears the alert rows.
 
-### Onboard a collaborator
+## Troubleshooting
 
-1. Verify the person's Infisical account and assign the needed Wazuh group.
-   The lab's `default` group currently contains WS01 and DC01.
-2. Create one feed token and store it in an Infisical share restricted to
-   that recipient. Send the share link privately. Store the token's SHA-256
-   digest and allowed groups in the server access file, then restart the
-   feed service. Remove the grant and restart to revoke the token.
-3. Verify the person's public IPv4 address is allowed on TCP 8443. Each
-   collaborator pulls `main` and runs the desktop client with their own token.
+| The app shows | Check |
+| --- | --- |
+| Feed unavailable, "Check the Wazuh feed URL and access token" | The URL starts with `https://` and the token variable is set in the same PowerShell window |
+| Access denied | The token is in the access file, and the service was restarted after the last change |
+| Feed unavailable, "Waiting for the Wazuh feed" | Your public IP address is allowed on TCP 8443, and the service, Manager and Indexer are running |
+| No matching alerts received | The feed works, there is no 4625 event for that machine |
 
-### Lab validation
+## Lab validation
 
 | Check | Result |
 | --- | --- |
@@ -110,13 +100,11 @@ request clears the alert rows.
 | Public HTTPS | The Java client reached the feed without SSH and verified both agents |
 | TLS renewal | Certbot's renewal dry run succeeded |
 
-The multi-agent service is deployed on the lab server with a trusted HTTPS
-entry point. Validate connectivity from each collaborator's network during
-rollout. In the current desktop build, leave the username and password fields
-blank and click **Sign in**. The API validates the individual feed token passed
-at launch and applies its group scope.
+Recorded on December 28, 2026. Repeat these checks after changing access.
 
-## Local SSH collector
+## Local SSH collector (older demo)
+
+Use the shared feed above unless it is unavailable.
 
 [Issue #2](https://github.com/creepout777/ADlyzis/issues/2) set up Wazuh to collect Windows events. The live demo reads failed sign-ins from the Wazuh manager's alert logs over SSH. It shows only Windows event `4625` from agent `WS01`, with the UTC timestamp, Wazuh level, and rule ID. The snapshot omits account names, raw messages, and IP addresses.
 

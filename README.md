@@ -18,7 +18,7 @@ into identity risk, attack paths and investigation stories, in a glassmorphism d
 
 <sub>Group project · Cybersecurity · Active Directory security · 2025/2026</sub>
 
-[Tech stack](#tech-stack) &nbsp;·&nbsp; [Screenshots](#screenshots) &nbsp;·&nbsp; [Getting started](#getting-started) &nbsp;·&nbsp; [Data flow and build order](#data-flow-and-build-order) &nbsp;·&nbsp; [Project structure](#project-structure) &nbsp;·&nbsp; [Status](#status) &nbsp;·&nbsp; [Secrets](#secrets)
+[Tech stack](#tech-stack) &nbsp;·&nbsp; [Screenshots](#screenshots) &nbsp;·&nbsp; [Getting started](#getting-started) &nbsp;·&nbsp; [Data flow and build order](#data-flow-and-build-order) &nbsp;·&nbsp; [Project structure](#project-structure) &nbsp;·&nbsp; [Status](#status) &nbsp;·&nbsp; [Documentation](#documentation) &nbsp;·&nbsp; [Secrets](#secrets)
 
 <br />
 
@@ -30,7 +30,7 @@ into identity risk, attack paths and investigation stories, in a glassmorphism d
 
 ADlyzis watches a lab Active Directory domain (`lab.local`). Windows security events (logons, Kerberos tickets, group changes, Sysmon) come from **Wazuh**, and the objects and permissions of the domain come from **LDAP** on the domain controller. ADlyzis scores every identity, maps the paths an attacker could take to Domain Admins, correlates alerts into incidents and rebuilds them as attack stories.
 
-This repository is the **JavaFX desktop frontend**: 31 screens in eight groups (Command, Discovery, Detection, Exposure, Investigation, Intelligence, Advanced Lab, Management). Every screen reads its data through service interfaces that currently return **mock data**, so the whole app runs without a lab. Connecting real data means replacing those mock services, in the order given below.
+This repository is the **JavaFX desktop frontend**: 31 screens in eight groups (Command, Discovery, Detection, Exposure, Investigation, Intelligence, Advanced Lab, Management). Live Threat Monitor can show real Wazuh events. Every other screen reads **mock data** through service interfaces, so the whole app runs without a lab. Connecting real data means replacing those mock services, in the order given below.
 
 ## Tech stack
 
@@ -79,7 +79,7 @@ mvnw.cmd javafx:run        # Windows
 ./mvnw javafx:run          # Linux / macOS
 ```
 
-Sign in with **any** username and password (the sign-in is mocked), wait for the loading screen, and you land on the Command Center.
+The sign-in is mocked: enter anything or leave it blank and click **Sign in**, wait for the loading screen, and you land on the Command Center. To see real events, [start the app with the live feed](docs/wazuh-feed.md#start-the-app-with-the-live-feed).
 
 | Shortcut | Action |
 |---|---|
@@ -250,32 +250,39 @@ ADlyzis/
 ├── mockups/                     # HTML design mockups, one per screen
 ├── assets/                      # logo and app icon (SVG)
 ├── docs/
+│   ├── lab.md, access.md, wazuh-feed.md   # see Documentation
 │   ├── adlyzis-dataflow.puml    # data flow and build order
 │   └── screenshots/
 ├── mvnw, mvnw.cmd, .mvn/        # Maven wrapper
 └── pom.xml
 ```
 
-To connect a real data source, implement the matching interface in `service/` (for example `WazuhService` against the Wazuh indexer API) and return it from `Services` instead of the mock.
+To connect a real data source, implement the matching interface in `service/` and return it from `Services` instead of the mock. Get the data through the feed server, not straight from Wazuh, LDAP or PostgreSQL: the server is what limits each person to their machines.
 
 ## Status
 
-- **Live Threat Monitor** can display real Windows failed sign-ins for permitted Wazuh agents through the shared HTTPS feed. Other screens use the demo data in `service/mock/Lab.java`.
-- The desktop sign-in screen is a demo entry point. The shared Wazuh feed authenticates an individual token and checks its permitted Wazuh groups. LDAP sign-in remains planned.
-- The lab environment (Wazuh, DC01, WS01) runs on AWS. Access details are shared privately with the group, not in this repository.
-- See the [Wazuh rollout guide](docs/live-wazuh-demo.md) for running the desktop client from source, token onboarding, and the lab data flow.
+- **Works today:** Live Threat Monitor shows real Windows failed sign-ins through the shared feed, limited by a personal token.
+- **Demo:** the sign-in page and every other screen.
+- **Planned:** sign-in with AD accounts, in [issue #7](https://github.com/creepout777/ADlyzis/issues/7).
+
+## Documentation
+
+> [!IMPORTANT]
+> **Read the docs before you start, and update them when you change something.** A change is not finished until its doc is updated, in the same pull request. If a doc is wrong, fix it instead of working around it.
+
+| If you change | Update |
+|---|---|
+| A machine, or what is real or demo | [docs/lab.md](docs/lab.md) |
+| Sign-in, who sees which machine, an Infisical folder | [docs/access.md](docs/access.md) |
+| The feed server, Nginx or how the app connects | [docs/wazuh-feed.md](docs/wazuh-feed.md) |
+| The database setup | [docs/postgresql-access.md](docs/postgresql-access.md) |
+| How to run the app, or the project structure | this README |
+
+Write each fact in one place and link to it from the others. Issues hold the goal, tasks and "done when". Lasting explanations go in the docs.
 
 ## Secrets
 
-All passwords, keys and connection details (lab SSH key, Windows accounts, Wazuh, Active Directory, database) live in the team's **[Infisical](https://infisical.com)** project `ADlyzis`, environment `lab`. **Never commit a secret to this repository**: if you set up something with a password, add it to Infisical and tell the group.
-
-| Infisical folder | Contains |
-|---|---|
-| `/aws` | lab SSH key, gateway IP |
-| `/windows` | DC01 and WS01 administrator passwords |
-| `/ad` | domain accounts, including the app's read-only account `adlyzis-ro` |
-| `/wazuh` | dashboard, API and indexer accounts |
-| `/db` | PostgreSQL connection and password |
+All passwords, keys and connection details live in the team's **[Infisical](https://infisical.com)** project `ADlyzis`, environment **Development**. The folders are listed in [docs/access.md](docs/access.md#secrets). **Never commit a secret to this repository**: add it to Infisical and tell the group.
 
 ---
 
