@@ -43,14 +43,20 @@ A wrong password typed on WS01 shows under WS01.
 
 - The feed server reaches DC01 on TCP 636. Its local hostname entry resolves
   `DC01.lab.local` to the address in the lab guide, and `ldap3` is installed.
-  The pilot still needs the root CA exported from DC01's trusted certificate
-  store. Verify the hostname, certificate, and bind with the read-only directory
-  account before accepting AD credentials through the feed.
+  The pilot CA was exported from DC01's trusted store and matched to the chain
+  of the LDAPS certificate the controller serves. The feed server verified the
+  hostname and TLS chain with that CA. Both AD viewer groups exist and map to
+  the Wazuh viewer groups above.
 - The dedicated WS01 Indexer role can read `agent.id`, `targetUserName`,
   `ipAddress`, and `logonType`. The change kept its read permissions and
   document restriction. The ID-scoped verification returned nine WS01 4625
   alerts and zero DC01 alerts through that role. The query confirmed all three
   event fields were populated without printing their values.
+- The isolated HTTPS pilot used separate temporary AD reader and WS01 viewer
+  accounts. AD sign-in returned nine live WS01 alerts and a DC01 request returned
+  HTTP 403. Sign-out revoked the session. Removing the viewer's AD group
+  membership revoked a second session on the next membership refresh. Both
+  temporary accounts were disabled afterward.
 - Wazuh, Nginx, and the feed service were active and enabled. The Certbot renewal
   timer was active. These checks did not include a server reboot or a live
   certificate renewal.

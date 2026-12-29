@@ -77,8 +77,10 @@ infrastructure. The deployed feed still uses the access-file mode above.
 The Wazuh viewer groups are ready. The existing Indexer reader is scoped to
 WS01 and can retrieve its alerts by agent ID. Use it to verify the WS01-only
 pilot. A pilot that serves DC01 events will need an Indexer policy with an
-explicit DC01 scope. Trusted LDAPS and the mapped groups in AD are still
-required. See the [lab checks](lab.md#infrastructure-checks-for-the-ad-pilot).
+explicit DC01 scope. Trusted LDAPS, the mapped groups, and an isolated live
+WS01 sign-in have been verified with temporary lab accounts. Configure the
+permanent `adlyzis-ro` credential in the service's private environment for
+rollout. See the [lab checks](lab.md#infrastructure-checks-for-the-ad-pilot).
 
 Set these variables in the feed service environment. Keep values in the team's
 private configuration.
