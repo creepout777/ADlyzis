@@ -74,6 +74,11 @@ The feed server can run in AD mode with `--ad-auth` after installing
 instance until the desktop sign-in has been verified with issue #9's
 infrastructure. The deployed feed still uses the access-file mode above.
 
+The Wazuh viewer groups are ready. The live pilot still needs trusted LDAPS
+from the feed server, the mapped groups in AD, and confirmation that the
+Indexer credential can retrieve alerts by the agents' IDs. See the
+[lab checks](lab.md#infrastructure-checks-for-the-ad-pilot).
+
 Set these variables in the feed service environment. Keep values in the team's
 private configuration.
 

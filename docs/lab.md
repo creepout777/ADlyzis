@@ -22,6 +22,10 @@ The machine list in Live Threat Monitor shows **whose events you may see**, not
 where you signed in. Access is given by Wazuh group, and the `default` group
 contains both machines. To change it, see [access.md](access.md).
 
+WS01 belongs to `default` and `view-ws01`. DC01 belongs to `default` and
+`view-dc01`. Each viewer group contains only its named agent. Keep configuration
+shared by both agents in `default`.
+
 A failed sign-in (event 4625) is recorded
 [on the machine where it was attempted](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4625).
 A wrong password typed on WS01 shows under WS01.
@@ -33,7 +37,28 @@ A wrong password typed on WS01 shows under WS01.
 | Live Threat Monitor, started with the feed | Real 4625 events from Wazuh |
 | Live Threat Monitor, started without the feed | Demo |
 | Every other screen, including the roles in Settings | Demo |
-| Sign-in page | Demo, it accepts anything |
+| Sign-in page | Demo in the deployed token mode. The AD pilot checks lab accounts over LDAPS. |
+
+## Infrastructure checks for the AD pilot
+
+- The feed server reaches DC01 on TCP 636. Before using the AD pilot, make
+  `DC01.lab.local` resolve there and configure the lab root CA from a trusted
+  source. Verify the LDAP bind and certificate together with the read-only
+  directory account.
+- With the current Indexer credential, the 4625 search returned nine WS01
+  documents by source name. The ID-scoped search returned zero. The sample also
+  had no visible nonempty `targetUserName`, `ipAddress`, or `logonType` fields.
+  Verify the indexed agent IDs and the feed role's field permissions before
+  validating device isolation against the live Indexer.
+- Wazuh, Nginx, and the feed service were active and enabled. The Certbot renewal
+  timer was active. These checks did not include a server reboot or a live
+  certificate renewal.
+- The gateway has a root-only backup under `/var/backups/adlyzis`. The Wazuh
+  archive's `ossec.conf` was extracted and compared with the source. The
+  PostgreSQL dump restored in an isolated Unix-socket instance, which was then
+  stopped. The source database had no user tables, so this tested the restore
+  procedure without validating application data. An off-host copy and full
+  Wazuh recovery still need verification.
 
 ## More
 
