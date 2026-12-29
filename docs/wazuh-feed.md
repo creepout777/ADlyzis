@@ -48,7 +48,9 @@ for the selected scope.
 The access file lists each person's token digest and groups. Its format and how to
 change it are in [access.md](access.md).
 
-Publish only `GET /api/wazuh/alerts` through the team's HTTPS reverse proxy.
+For access-file mode, publish `GET /api/wazuh/alerts` through the team's HTTPS
+reverse proxy. The [AD pilot](access.md#feed-server-pilot) also needs the
+rate-limited sign-in and sign-out routes.
 Forward the Authorization header to `127.0.0.1:8766`. Use a certificate trusted
 by Java on the client PCs. Keep Manager and Indexer credentials on the server.
 Verify group isolation after configuring access.

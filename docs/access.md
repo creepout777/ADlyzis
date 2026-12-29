@@ -53,7 +53,7 @@ unless another group is set.
 Delete their entry from the access file and restart the feed service. Then remove
 their AWS rule, their Infisical share and its link in `/desktop-tokens`.
 
-## Planned: AD accounts (not built yet)
+## AD accounts (rollout pending)
 
 Tracked in [issue #7](https://github.com/creepout777/ADlyzis/issues/7).
 
@@ -66,6 +66,32 @@ Tracked in [issue #7](https://github.com/creepout777/ADlyzis/issues/7).
 - `ADlyzis-Admins`, `ADlyzis-Analysts-T2`, `ADlyzis-Analysts-T1` and
   `ADlyzis-Auditors` already exist in AD. They will decide what a person may do.
   The app does not use them yet.
+
+### Feed-server pilot
+
+The feed server can run in AD mode with `--ad-auth` after installing
+`scripts/requirements-ad-auth.txt` in its Python environment. Test in a separate
+instance until the desktop supports AD sign-in and issue #9's prerequisites are
+verified. The deployed desktop still uses the access-file mode above.
+
+Set these variables in the feed service environment. Keep values in the team's
+private configuration.
+
+| Variable | Purpose |
+| --- | --- |
+| `ADLYZIS_AD_HOST` | DC01 DNS hostname from its LDAPS certificate |
+| `ADLYZIS_AD_CA` | Path to the trusted CA certificate for DC01 |
+| `ADLYZIS_AD_READER`, `ADLYZIS_AD_READER_PASSWORD` | Read-only directory account and password |
+| `ADLYZIS_AD_BASE_DN` | Directory search base, defaults to `DC=lab,DC=local` |
+| `ADLYZIS_AD_WS01_GROUP_DN`, `ADLYZIS_AD_DC01_GROUP_DN` | Full AD group DNs mapped to `view-ws01` and `view-dc01` |
+
+`POST /api/auth/sign-in` accepts a JSON object with `username` and `password`.
+It returns the canonical lab username, a bearer session token, and `expires_in`
+in seconds. Use the token for the alert feed and for `POST /api/auth/sign-out`.
+Sessions expire after eight hours or after the service restarts. The service
+rechecks direct AD membership every five minutes on the next feed request and
+refuses access when refresh fails. `--ad-auth` and `--access-file` are mutually
+exclusive. Keep the old access file and tokens until the desktop cutover is verified.
 
 ## Secrets
 

@@ -16,8 +16,11 @@ from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, HTTPSHandler, Request, build_opener
 
+from adlyzis_auth import ActiveDirectory, DirectoryUnavailable, Sessions
 
 ROUTE = "/api/wazuh/alerts"
+SIGN_IN = "/api/auth/sign-in"
+SIGN_OUT = "/api/auth/sign-out"
 AGENT_ID = re.compile(r"[0-9]{3,12}")
 GROUP = re.compile(r"[a-zA-Z0-9_.-]{1,128}")
 
@@ -157,28 +160,72 @@ def load_access(path):
     return keys
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--access-file", required=True)
-    parser.add_argument("--port", type=int, default=8766)
-    options = parser.parse_args()
-    indexer = WazuhApi("WAZUH_INDEXER")
-    inventory = AgentInventory(WazuhApi("WAZUH_MANAGER"))
-    index = os.environ.get("WAZUH_ALERT_INDEX", "wazuh-alerts-4.x-*")
-    if not re.fullmatch(r"wazuh-alerts-[a-z0-9.*_-]+", index):
-        raise ValueError("Expected one Wazuh alerts index pattern")
-    access = load_access(options.access_file)
-
+def make_handler(inventory, indexer, index, access, sessions):
     class Handler(BaseHTTPRequestHandler):
+        def bearer(self):
+            scheme, _, token = self.headers.get("Authorization", "").partition(" ")
+            return token if scheme.lower() == "bearer" and 0 < len(token) <= 512 else ""
+
+        def respond(self, status, body=b"", content_type="application/json; charset=utf-8"):
+            self.send_response(status)
+            if body:
+                self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            if body:
+                self.wfile.write(body)
+
+        def do_POST(self):
+            if sessions is None or self.path not in (SIGN_IN, SIGN_OUT):
+                self.respond(404)
+                return
+            if self.path == SIGN_OUT:
+                sessions.sign_out(self.bearer())
+                self.respond(204)
+                return
+            try:
+                size = int(self.headers.get("Content-Length", "0"))
+                if not 0 < size <= 4096 or self.headers.get_content_type() != "application/json":
+                    raise ValueError("Invalid sign-in request")
+                credentials = json.loads(self.rfile.read(size))
+                if not isinstance(credentials, dict):
+                    raise ValueError("Invalid sign-in request")
+                username, password = credentials.get("username"), credentials.get("password")
+                if not isinstance(username, str) or not isinstance(password, str):
+                    raise ValueError("Invalid sign-in request")
+                if not username.strip() or not password:
+                    raise ValueError("Empty credentials")
+                password.encode("utf-8")
+            except (ValueError, RecursionError):
+                self.respond(400)
+                return
+            try:
+                session = sessions.sign_in(username, password)
+            except DirectoryUnavailable:
+                self.respond(503)
+                return
+            if session is None:
+                self.respond(401)
+                return
+            self.respond(200, json.dumps(session).encode())
+
         def do_GET(self):
             request = urlsplit(self.path)
             if request.path != ROUTE:
                 self.send_error(404)
                 return
-            scheme, _, token = self.headers.get("Authorization", "").partition(" ")
-            groups = access.get(hashlib.sha256(token.encode()).hexdigest()) if scheme.lower() == "bearer" else None
+            token = self.bearer()
+            try:
+                if sessions is not None:
+                    groups = sessions.groups_for(token)
+                else:
+                    groups = access.get(hashlib.sha256(token.encode()).hexdigest()) if token else None
+            except DirectoryUnavailable:
+                self.respond(503)
+                return
             if groups is None:
-                self.send_error(401)
+                self.respond(401)
                 return
             try:
                 params = parse_qs(request.query, keep_blank_values=True, max_num_fields=1)
@@ -205,14 +252,28 @@ def main():
                 self.log_error("Wazuh request failed (%s)", getattr(error, "code", type(error).__name__))
                 self.send_error(502, "Wazuh unavailable")
                 return
-            self.send_response(200)
-            self.send_header("Content-Type", "text/tab-separated-values; charset=utf-8")
-            self.send_header("Content-Length", str(len(body)))
-            self.send_header("Cache-Control", "no-store")
-            self.end_headers()
-            self.wfile.write(body)
+            self.respond(200, body, "text/tab-separated-values; charset=utf-8")
 
-    with ThreadingHTTPServer(("127.0.0.1", options.port), Handler) as server:
+    return Handler
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--access-file")
+    mode.add_argument("--ad-auth", action="store_true")
+    parser.add_argument("--port", type=int, default=8766)
+    options = parser.parse_args()
+    indexer = WazuhApi("WAZUH_INDEXER")
+    inventory = AgentInventory(WazuhApi("WAZUH_MANAGER"))
+    index = os.environ.get("WAZUH_ALERT_INDEX", "wazuh-alerts-4.x-*")
+    if not re.fullmatch(r"wazuh-alerts-[a-z0-9.*_-]+", index):
+        raise ValueError("Expected one Wazuh alerts index pattern")
+    access = load_access(options.access_file) if options.access_file else None
+    sessions = Sessions(ActiveDirectory()) if options.ad_auth else None
+    handler = make_handler(inventory, indexer, index, access, sessions)
+
+    with ThreadingHTTPServer(("127.0.0.1", options.port), handler) as server:
         server.serve_forever()
 
 
