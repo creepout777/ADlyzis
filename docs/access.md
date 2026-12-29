@@ -74,10 +74,11 @@ The feed server can run in AD mode with `--ad-auth` after installing
 instance until the desktop sign-in has been verified with issue #9's
 infrastructure. The deployed feed still uses the access-file mode above.
 
-The Wazuh viewer groups are ready. The live pilot still needs trusted LDAPS
-from the feed server, the mapped groups in AD, and confirmation that the
-Indexer credential can retrieve alerts by the agents' IDs. See the
-[lab checks](lab.md#infrastructure-checks-for-the-ad-pilot).
+The Wazuh viewer groups are ready. The existing Indexer reader is scoped to
+WS01 and can retrieve its alerts by agent ID. Use it to verify the WS01-only
+pilot. A pilot that serves DC01 events will need an Indexer policy with an
+explicit DC01 scope. Trusted LDAPS and the mapped groups in AD are still
+required. See the [lab checks](lab.md#infrastructure-checks-for-the-ad-pilot).
 
 Set these variables in the feed service environment. Keep values in the team's
 private configuration.

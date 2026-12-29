@@ -41,15 +41,16 @@ A wrong password typed on WS01 shows under WS01.
 
 ## Infrastructure checks for the AD pilot
 
-- The feed server reaches DC01 on TCP 636. Before using the AD pilot, make
-  `DC01.lab.local` resolve there and configure the lab root CA from a trusted
-  source. Verify the LDAP bind and certificate together with the read-only
-  directory account.
-- With the current Indexer credential, the 4625 search returned nine WS01
-  documents by source name. The ID-scoped search returned zero. The sample also
-  had no visible nonempty `targetUserName`, `ipAddress`, or `logonType` fields.
-  Verify the indexed agent IDs and the feed role's field permissions before
-  validating device isolation against the live Indexer.
+- The feed server reaches DC01 on TCP 636. Its local hostname entry resolves
+  `DC01.lab.local` to the address in the lab guide, and `ldap3` is installed.
+  The pilot still needs the root CA exported from DC01's trusted certificate
+  store. Verify the hostname, certificate, and bind with the read-only directory
+  account before accepting AD credentials through the feed.
+- The dedicated WS01 Indexer role can read `agent.id`, `targetUserName`,
+  `ipAddress`, and `logonType`. The change kept its read permissions and
+  document restriction. The ID-scoped verification returned nine WS01 4625
+  alerts and zero DC01 alerts through that role. The query confirmed all three
+  event fields were populated without printing their values.
 - Wazuh, Nginx, and the feed service were active and enabled. The Certbot renewal
   timer was active. These checks did not include a server reboot or a live
   certificate renewal.
