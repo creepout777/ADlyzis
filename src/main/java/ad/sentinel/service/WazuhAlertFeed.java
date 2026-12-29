@@ -18,9 +18,14 @@ import java.util.List;
 /** A sanitized snapshot from the shared backend or local collector. */
 public final class WazuhAlertFeed {
     public static final class AccessDenied extends IOException {
-        private AccessDenied() {
+        private final int status;
+
+        private AccessDenied(int status) {
             super("Shared Wazuh feed denied access");
+            this.status = status;
         }
+
+        public boolean sessionEnded() { return status == 401; }
     }
 
     public record Agent(String id, String name, List<String> groups) {}
@@ -70,10 +75,11 @@ public final class WazuhAlertFeed {
                 || !System.getProperty("adlyzis.wazuh.alerts", "").isBlank();
     }
 
-    public static WazuhAlertFeed configuredFeed() {
+    public static WazuhAlertFeed configuredFeed(String sessionToken) {
         String url = System.getProperty("adlyzis.wazuh.url", "");
         return url.isBlank() ? new WazuhAlertFeed(System.getProperty("adlyzis.wazuh.alerts"))
-                : new WazuhAlertFeed(URI.create(url), System.getenv("ADLYZIS_WAZUH_TOKEN"));
+                : new WazuhAlertFeed(URI.create(url), sessionToken == null
+                        ? System.getenv("ADLYZIS_WAZUH_TOKEN") : sessionToken);
     }
 
     public static boolean sharedConfigured() {
@@ -91,7 +97,7 @@ public final class WazuhAlertFeed {
                     .build();
             var response = client.send(scoped, HttpResponse.BodyHandlers.ofByteArray());
             if (response.statusCode() == 401 || response.statusCode() == 403) {
-                throw new AccessDenied();
+                throw new AccessDenied(response.statusCode());
             }
             var body = response.body();
             if (response.statusCode() != 200 || body.length > 8 * 1024 * 1024) {

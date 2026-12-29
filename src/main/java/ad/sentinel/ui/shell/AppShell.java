@@ -1,12 +1,16 @@
 package ad.sentinel.ui.shell;
 
+import ad.sentinel.model.SessionUser;
 import ad.sentinel.service.Services;
+import ad.sentinel.service.WazuhAlertFeed;
 import javafx.geometry.Insets;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+
+import java.util.function.Supplier;
 
 /** Sidebar, top bar and the content area, over the drifting background. */
 public class AppShell extends StackPane {
@@ -16,13 +20,12 @@ public class AppShell extends StackPane {
     private final StackPane contentHost = new StackPane();
     private final Navigator navigator = new Navigator(contentHost);
 
-    public AppShell() {
+    public AppShell(SessionUser user, Supplier<WazuhAlertFeed> feed, Runnable onSignOut, Runnable onSessionEnded) {
         FrostBackground background = new FrostBackground();
         background.prefWidthProperty().bind(widthProperty());
         background.prefHeightProperty().bind(heightProperty());
 
-        sidebar = new Sidebar(Services.settings().currentUser(), Services.incidents().openCount(),
-                this::navigate);
+        sidebar = new Sidebar(user, Services.incidents().openCount(), this::navigate, onSignOut);
 
         ScrollPane scroller = new ScrollPane(contentHost);
         scroller.setFitToWidth(true);
@@ -42,7 +45,7 @@ public class AppShell extends StackPane {
 
         for (Route route : Route.values()) {
             if (!route.outsideShell()) {
-                navigator.register(route, () -> ScreenFactory.create(route));
+                navigator.register(route, () -> ScreenFactory.create(route, feed, onSessionEnded));
             }
         }
 

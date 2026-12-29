@@ -71,8 +71,8 @@ Tracked in [issue #7](https://github.com/creepout777/ADlyzis/issues/7).
 
 The feed server can run in AD mode with `--ad-auth` after installing
 `scripts/requirements-ad-auth.txt` in its Python environment. Test in a separate
-instance until the desktop supports AD sign-in and issue #9's prerequisites are
-verified. The deployed desktop still uses the access-file mode above.
+instance until the desktop sign-in has been verified with issue #9's
+infrastructure. The deployed feed still uses the access-file mode above.
 
 Set these variables in the feed service environment. Keep values in the team's
 private configuration.
@@ -87,11 +87,25 @@ private configuration.
 
 `POST /api/auth/sign-in` accepts a JSON object with `username` and `password`.
 It returns the canonical lab username, a bearer session token, and `expires_in`
-in seconds. Use the token for the alert feed and for `POST /api/auth/sign-out`.
+in seconds. The desktop sends the same fields as an encoded form and requests
+the three response fields as a single tab-separated row. Use the token for the
+alert feed and for `POST /api/auth/sign-out`.
 Sessions expire after eight hours or after the service restarts. The service
 rechecks direct AD membership every five minutes on the next feed request and
 refuses access when refresh fails. `--ad-auth` and `--access-file` are mutually
 exclusive. Keep the old access file and tokens until the desktop cutover is verified.
+
+For the desktop pilot, set `adlyzis.auth.ad` to `true` and set
+`adlyzis.wazuh.url` to the pilot's HTTPS alert endpoint. For example, from PowerShell:
+
+```powershell
+$env:JDK_JAVA_OPTIONS = '-Dadlyzis.auth.ad=true -Dadlyzis.wazuh.url=https://HOSTNAME:8443/api/wazuh/alerts'
+.\mvnw.cmd javafx:run
+```
+
+Enter your own `LAB\username` or `username@lab.local` and AD password on the
+sign-in screen. The app uses the session from the server and shows the account
+in the sidebar. Use the sidebar account menu to sign out.
 
 ## Secrets
 

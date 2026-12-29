@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 from threading import Thread
 import unittest
+from urllib.parse import urlencode
 
 from adlyzis_auth import DirectoryUnavailable, GROUP_REFRESH_SECONDS, Sessions
 
@@ -22,10 +23,11 @@ class Directory:
         self.groups = frozenset({"view-ws01"})
         self.unavailable = False
         self.binds = 0
+        self.password = "test-password"
 
     def authenticate(self, username, password):
         self.binds += 1
-        if (username, password) == ("analyst@lab.local", "test-password"):
+        if (username, password) == ("analyst@lab.local", self.password):
             return b"stable-id", self.groups
         return None
 
@@ -103,6 +105,24 @@ class AuthTest(unittest.TestCase):
         self.assertEqual(self.sign_in("")[0], 400)
         self.assertEqual(self.directory.binds, 0)
         self.assertEqual(self.sign_in("incorrect")[0], 401)
+
+    def test_desktop_form_and_session_response(self):
+        self.directory.password = "p+a&s=sé"
+        fields = urlencode({"username": "LAB\\Analyst", "password": self.directory.password})
+        connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=4)
+        try:
+            headers = {"Content-Type": "application/x-www-form-urlencoded; charset=utf-8",
+                       "Accept": "text/tab-separated-values"}
+            connection.request("POST", feed.SIGN_IN, fields, headers)
+            response = connection.getresponse()
+            self.assertEqual(response.status, 200)
+            self.assertEqual(response.getheader("Cache-Control"), "no-store")
+            username, token, duration = response.read().decode().strip().split("\t")
+            self.assertEqual(username, "analyst@lab.local")
+            self.assertEqual(len(token), 43)
+            self.assertEqual(int(duration), 8 * 60 * 60)
+        finally:
+            connection.close()
 
     def test_outage_sign_out_and_expiration(self):
         token = self.session()["token"]

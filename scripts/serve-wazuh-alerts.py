@@ -186,18 +186,27 @@ def make_handler(inventory, indexer, index, access, sessions):
                 return
             try:
                 size = int(self.headers.get("Content-Length", "0"))
-                if not 0 < size <= 4096 or self.headers.get_content_type() != "application/json":
+                content_type = self.headers.get_content_type()
+                if not 0 < size <= 4096:
                     raise ValueError("Invalid sign-in request")
-                credentials = json.loads(self.rfile.read(size))
-                if not isinstance(credentials, dict):
-                    raise ValueError("Invalid sign-in request")
-                username, password = credentials.get("username"), credentials.get("password")
+                body = self.rfile.read(size)
+                if content_type == "application/x-www-form-urlencoded":
+                    fields = parse_qs(body.decode("ascii"), keep_blank_values=True,
+                                      strict_parsing=True, errors="strict", max_num_fields=2)
+                    username, password = fields["username"][0], fields["password"][0]
+                elif content_type == "application/json":
+                    credentials = json.loads(body)
+                    if not isinstance(credentials, dict):
+                        raise ValueError("Invalid sign-in request")
+                    username, password = credentials.get("username"), credentials.get("password")
+                else:
+                    raise ValueError("Invalid sign-in content type")
                 if not isinstance(username, str) or not isinstance(password, str):
                     raise ValueError("Invalid sign-in request")
                 if not username.strip() or not password:
                     raise ValueError("Empty credentials")
                 password.encode("utf-8")
-            except (ValueError, RecursionError):
+            except (ValueError, KeyError, RecursionError):
                 self.respond(400)
                 return
             try:
@@ -208,7 +217,11 @@ def make_handler(inventory, indexer, index, access, sessions):
             if session is None:
                 self.respond(401)
                 return
-            self.respond(200, json.dumps(session).encode())
+            if self.headers.get("Accept") == "text/tab-separated-values":
+                row = f"{session['username']}\t{session['token']}\t{session['expires_in']}\n"
+                self.respond(200, row.encode(), "text/tab-separated-values; charset=utf-8")
+            else:
+                self.respond(200, json.dumps(session).encode())
 
         def do_GET(self):
             request = urlsplit(self.path)

@@ -1,5 +1,6 @@
 package ad.sentinel.ui.shell;
 
+import ad.sentinel.service.WazuhAlertFeed;
 import ad.sentinel.ui.screens.command.CommandCenterScreen;
 import ad.sentinel.ui.screens.command.LiveThreatMonitorScreen;
 import ad.sentinel.ui.screens.detection.BehaviorAnalyticsScreen;
@@ -30,16 +31,18 @@ import ad.sentinel.ui.screens.management.ReportsScreen;
 import ad.sentinel.ui.screens.management.SensorManagementScreen;
 import ad.sentinel.ui.screens.management.SettingsRbacScreen;
 
+import java.util.function.Supplier;
+
 /** Maps a route to its screen. The only place that knows about screen classes. */
 public final class ScreenFactory {
 
     private ScreenFactory() {
     }
 
-    public static Screen create(Route route) {
+    public static Screen create(Route route, Supplier<WazuhAlertFeed> feed, Runnable onSessionEnded) {
         return switch (route) {
             case COMMAND_CENTER -> new CommandCenterScreen();
-            case LIVE_THREAT_MONITOR -> new LiveThreatMonitorScreen();
+            case LIVE_THREAT_MONITOR -> new LiveThreatMonitorScreen(feed, onSessionEnded);
             case AD_UNIVERSE -> new AdUniverseScreen();
             case RELATIONSHIP_EXPLORER -> new RelationshipExplorerScreen();
             case DEVICE_EXPLORER -> new DeviceExplorerScreen();
