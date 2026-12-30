@@ -115,6 +115,20 @@ Enter your own `LAB\username` or `username@lab.local` and AD password on the
 sign-in screen. The app uses the session from the server and shows the account
 in the sidebar. Use the sidebar account menu to sign out.
 
+### Parallel rollout
+
+Run the AD backend on loopback port `8767` with the
+[systemd unit](deployment/adlyzis-ad-feed.service). Provide the read-only AD
+password from Infisical as the unit's `ad-reader.password` credential. After
+verifying the backend, include the [AD routes](deployment/adlyzis-ad-routes.nginx.inc)
+in the existing HTTPS server and set `adlyzis.wazuh.url` to its
+`/ad/api/wazuh/alerts` endpoint. The legacy `/api/wazuh/alerts` endpoint keeps
+accepting existing desktop tokens during the migration.
+
+Test the new endpoint with a WS01 viewer and check that a direct request for
+DC01 is refused. Wait for each teammate to verify their AD sign-in before
+retiring their individual token.
+
 ## Secrets
 
 Everything is in the team's [Infisical](https://infisical.com) project `ADlyzis`,

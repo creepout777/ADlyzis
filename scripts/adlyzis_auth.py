@@ -3,6 +3,7 @@
 from contextlib import contextmanager, suppress
 from dataclasses import dataclass
 import os
+from pathlib import Path
 import re
 import secrets
 import ssl
@@ -43,7 +44,11 @@ class ActiveDirectory:
             os.environ["ADLYZIS_AD_DC01_GROUP_DN"].casefold(): "view-dc01",
         }
         self.reader = os.environ["ADLYZIS_AD_READER"]
-        self.password = os.environ["ADLYZIS_AD_READER_PASSWORD"]
+        credentials = os.environ.get("CREDENTIALS_DIRECTORY")
+        if credentials:
+            self.password = (Path(credentials) / "ad-reader.password").read_bytes().decode("utf-8")
+        else:
+            self.password = os.environ["ADLYZIS_AD_READER_PASSWORD"]
         if len(self.groups) != 2 or not all(self.groups) or not self.reader or not self.password:
             raise ValueError("Configure distinct AD group DNs and a nonempty reader credential")
         self.base = os.environ.get("ADLYZIS_AD_BASE_DN", "DC=lab,DC=local")

@@ -1,0 +1,21 @@
+[Unit]
+Description=ADlyzis Wazuh feed with Active Directory sessions
+Wants=network-online.target
+After=network-online.target wazuh-manager.service wazuh-indexer.service
+
+[Service]
+Type=simple
+DynamicUser=true
+EnvironmentFile=/etc/adlyzis/ad-feed.env
+LoadCredential=ad-reader.password:/etc/adlyzis/ad-reader.password
+ExecStart=/usr/bin/python3 -B /opt/adlyzis-ad-feed/serve-wazuh-alerts.py --ad-auth --port 8767
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

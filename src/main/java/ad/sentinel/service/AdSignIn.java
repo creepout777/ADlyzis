@@ -18,15 +18,18 @@ public final class AdSignIn {
     }
 
     private final URI endpoint;
+    private final String routePrefix;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(4)).build();
 
     public AdSignIn(String feedUrl) {
         endpoint = URI.create(feedUrl);
         if (!"https".equalsIgnoreCase(endpoint.getScheme()) || endpoint.getHost() == null
                 || endpoint.getUserInfo() != null || endpoint.getQuery() != null || endpoint.getFragment() != null
-                || !"/api/wazuh/alerts".equals(endpoint.getRawPath())) {
+                || !("/api/wazuh/alerts".equals(endpoint.getRawPath())
+                || "/ad/api/wazuh/alerts".equals(endpoint.getRawPath()))) {
             throw new IllegalArgumentException("Configure the HTTPS Wazuh feed URL before signing in.");
         }
+        routePrefix = endpoint.getRawPath().startsWith("/ad/") ? "/ad" : "";
     }
 
     public CompletableFuture<Session> signIn(String username, String password) {
@@ -64,7 +67,7 @@ public final class AdSignIn {
     }
 
     private HttpRequest.Builder request(String path) {
-        return HttpRequest.newBuilder(endpoint.resolve(path)).timeout(Duration.ofSeconds(20));
+        return HttpRequest.newBuilder(endpoint.resolve(routePrefix + path)).timeout(Duration.ofSeconds(20));
     }
 
     static Session parse(String reply) {
