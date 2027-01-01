@@ -2,9 +2,9 @@
 
 Who can see what, how to change it, and where the secrets are.
 
-## Today: personal tokens
+## Personal tokens during migration
 
-- The app's sign-in page checks nothing. The personal **feed token** gives access.
+- In legacy mode, the personal **feed token** gives access.
 - The feed server looks the token up in its **access file** and returns only the
   machines in that person's Wazuh groups. The app cannot widen this.
 - Only the live feed is restricted. The other screens show the same demo data to
@@ -53,34 +53,22 @@ unless another group is set.
 Delete their entry from the access file and restart the feed service. Then remove
 their AWS rule, their Infisical share and its link in `/desktop-tokens`.
 
-## AD accounts (rollout pending)
+## Team AD sign-in
+
+The Windows client supports AD sign-in on the team's HTTPS feed. Start the AD-enabled
+build on an allowlisted network and enter your own lab username and password.
+Live Threat Monitor opens after sign-in. A member of `ADlyzis-View-WS01` can see
+the Windows Security 4625 events collected from WS01. The team rollout test
+displayed nine events in the desktop client. A request for DC01 was denied.
+Each teammate should confirm their own login before the team retires legacy tokens.
 
 Tracked in [issue #7](https://github.com/creepout777/ADlyzis/issues/7).
 
-- People will sign in with their `lab.local` account. The feed server, not the app,
-  will check the password with DC01 over LDAPS.
-- AD groups such as `ADlyzis-View-WS01` will replace the access file. Changing what a
-  person sees will mean changing their AD group, with no restart.
-- The server must refuse empty passwords, because AD can
-  [accept them by default](https://devolutions.net/blog/why-active-directory-ldap-unauthenticated-binds-should-be-disabled-and-how-to-do-it/).
-- `ADlyzis-Admins`, `ADlyzis-Analysts-T2`, `ADlyzis-Analysts-T1` and
-  `ADlyzis-Auditors` already exist in AD. They will decide what a person may do.
-  The app does not use them yet.
-
 ### Feed-server pilot
 
-The feed server can run in AD mode with `--ad-auth` after installing
-`scripts/requirements-ad-auth.txt` in its Python environment. Test in a separate
-instance until the desktop sign-in has been verified with issue #9's
-infrastructure. The deployed feed still uses the access-file mode above.
-
-The Wazuh viewer groups are ready. The existing Indexer reader is scoped to
-WS01 and can retrieve its alerts by agent ID. Use it to verify the WS01-only
-pilot. A pilot that serves DC01 events will need an Indexer policy with an
-explicit DC01 scope. Trusted LDAPS, the mapped groups, and an isolated live
-WS01 sign-in have been verified with temporary lab accounts. Configure the
-permanent `adlyzis-ro` credential in the service's private environment for
-rollout. See the [lab checks](lab.md#infrastructure-checks-for-the-ad-pilot).
+The deployed AD service uses `--ad-auth`, trusted LDAPS to DC01, and the permanent
+read-only account from Infisical. The Indexer reader is scoped to WS01. The
+legacy token feed runs alongside it. See the [lab checks](lab.md#infrastructure-checks-for-the-ad-pilot).
 
 Set these variables in the feed service environment. Keep values in the team's
 private configuration.
@@ -107,7 +95,7 @@ For the desktop pilot, set `adlyzis.auth.ad` to `true` and set
 `adlyzis.wazuh.url` to the pilot's HTTPS alert endpoint. For example, from PowerShell:
 
 ```powershell
-$env:JDK_JAVA_OPTIONS = '-Dadlyzis.auth.ad=true -Dadlyzis.wazuh.url=https://HOSTNAME:8443/api/wazuh/alerts'
+$env:JDK_JAVA_OPTIONS = '-Dadlyzis.auth.ad=true -Dadlyzis.wazuh.url=https://HOSTNAME:8443/ad/api/wazuh/alerts'
 .\mvnw.cmd javafx:run
 ```
 
