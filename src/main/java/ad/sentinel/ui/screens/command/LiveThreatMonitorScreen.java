@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.TreeSet;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.function.Supplier;
 
 /** Live Threat Monitor, from {@code mockups/S-Live-Threat-Monitor.dc.html}. */
 public class LiveThreatMonitorScreen extends Screen {
@@ -52,6 +53,13 @@ public class LiveThreatMonitorScreen extends Screen {
     private boolean paused;
     private boolean refreshing;
     private WazuhAlertFeed feed;
+    private final Supplier<WazuhAlertFeed> feedFactory;
+    private final Runnable onSessionEnded;
+
+    public LiveThreatMonitorScreen(Supplier<WazuhAlertFeed> feedFactory, Runnable onSessionEnded) {
+        this.feedFactory = feedFactory;
+        this.onSessionEnded = onSessionEnded;
+    }
 
     private record FeedChoice(WazuhAlertFeed.Scope scope, String label) {
         @Override public String toString() { return label; }
@@ -101,7 +109,7 @@ public class LiveThreatMonitorScreen extends Screen {
                         refreshFeed();
                     }
                 });
-                return new Node[]{feedScope, pause};
+                return onSessionEnded == null ? new Node[]{feedScope, pause} : new Node[]{feedScope};
             }
             return new Node[]{pause};
         }
@@ -199,7 +207,7 @@ public class LiveThreatMonitorScreen extends Screen {
         }
         try {
             if (feed == null) {
-                feed = WazuhAlertFeed.configuredFeed();
+                feed = feedFactory.get();
             }
         } catch (IllegalArgumentException e) {
             liveChipHolder.getChildren().setAll(Chip.badge("Feed unavailable", Chip.Tone.GREY));
@@ -221,13 +229,24 @@ public class LiveThreatMonitorScreen extends Screen {
                     refreshFeed();
                     return;
                 }
-                if (error != null && error.getCause() instanceof WazuhAlertFeed.AccessDenied) {
+                if (error != null && error.getCause() instanceof WazuhAlertFeed.AccessDenied denied) {
+                    if (onSessionEnded != null && denied.sessionEnded()) {
+                        onSessionEnded.run();
+                        return;
+                    }
                     snapshot = null;
                     updateScopes(List.of());
                     fillStream();
                     liveChipHolder.getChildren().setAll(Chip.badge("Access denied", Chip.Tone.GREY));
-                    feedMessage.setText("Check your feed token or select a permitted machine.");
+                    feedMessage.setText(onSessionEnded == null
+                            ? "Check your feed token or select a permitted machine."
+                            : "Select a machine permitted by your AD groups.");
                     return;
+                }
+                if (error != null && onSessionEnded != null) {
+                    snapshot = null;
+                    updateScopes(List.of());
+                    fillStream();
                 }
                 updateFeed(error == null ? next : null);
             }

@@ -1,5 +1,6 @@
 package ad.sentinel.ui.screens;
 
+import ad.sentinel.service.AdSignIn;
 import ad.sentinel.ui.Motion;
 import ad.sentinel.ui.Theme;
 import ad.sentinel.ui.components.Charts;
@@ -7,6 +8,7 @@ import ad.sentinel.ui.components.Icons;
 import ad.sentinel.ui.components.Logo;
 import ad.sentinel.ui.components.Ui;
 import ad.sentinel.ui.shell.FrostBackground;
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -28,6 +30,7 @@ import javafx.scene.shape.CubicCurve;
 import javafx.scene.text.Text;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 /** Sign-in page, from {@code mockups/Frost-Login.dc.html}. The mock login accepts anything. */
 public class SignInScreen extends StackPane {
@@ -35,7 +38,7 @@ public class SignInScreen extends StackPane {
     private final VBox form = new VBox(18);
     private final VBox rightPanel = new VBox(40);
 
-    public SignInScreen(Runnable onSignedIn) {
+    public SignInScreen(boolean adMode, AdSignIn client, String notice, Consumer<AdSignIn.Session> onSignedIn) {
         getStyleClass().add("signin-root");
 
         /* ---- left: the glass form over the gradient and blobs ---- */
@@ -114,7 +117,40 @@ public class SignInScreen extends StackPane {
         signIn.setDefaultButton(true);
         Motion.pressScale(signIn);
         StackPane signInWrap = sheen(signIn);
-        signIn.setOnAction(e -> Motion.signInExit(form, rightPanel, onSignedIn));
+        Label status = Ui.lbl(notice, "small", "t-soft");
+        status.setWrapText(true);
+        status.visibleProperty().bind(status.textProperty().isNotEmpty());
+        status.managedProperty().bind(status.visibleProperty());
+        if (adMode) {
+            signIn.setDisable(client == null);
+            signIn.setOnAction(e -> {
+                if (account.getText().isBlank() || password.getText().isEmpty()) {
+                    status.setText("Enter your lab account and password.");
+                    return;
+                }
+                var result = client.signIn(account.getText(), password.getText());
+                password.clear();
+                signIn.setDisable(true);
+                account.setDisable(true);
+                passwordShell.setDisable(true);
+                status.setText("Signing in…");
+                result.whenComplete((session, error) -> Platform.runLater(() -> {
+                    if (error == null) {
+                        Motion.signInExit(form, rightPanel, () -> onSignedIn.accept(session));
+                        return;
+                    }
+                    var cause = error.getCause();
+                    status.setText(cause instanceof java.io.IOException ? cause.getMessage()
+                            : "Could not complete sign-in.");
+                    signIn.setDisable(false);
+                    account.setDisable(false);
+                    passwordShell.setDisable(false);
+                    (revealed.isVisible() ? revealed : password).requestFocus();
+                }));
+            });
+        } else {
+            signIn.setOnAction(e -> Motion.signInExit(form, rightPanel, () -> onSignedIn.accept(null)));
+        }
 
         HBox or = Ui.row(12, Ui.hline(), Ui.lbl("or", "small", "t-soft"), Ui.hline());
 
@@ -122,13 +158,13 @@ public class SignInScreen extends StackPane {
         sso.setGraphic(Icons.icon(Icons.BUILDING, 16, Theme.PRIMARY_INK, 1.8));
         sso.getStyleClass().add("btn-outline");
         sso.setMaxWidth(Double.MAX_VALUE);
-        sso.setOnAction(e -> Motion.signInExit(form, rightPanel, onSignedIn));
+        sso.setOnAction(e -> Motion.signInExit(form, rightPanel, () -> onSignedIn.accept(null)));
 
         Button securityKey = new Button("Use a security key");
         securityKey.setGraphic(Icons.icon(Icons.KEY, 16, Theme.TEXT, 1.8));
         securityKey.getStyleClass().add("btn-ghost");
         securityKey.setMaxWidth(Double.MAX_VALUE);
-        securityKey.setOnAction(e -> Motion.signInExit(form, rightPanel, onSignedIn));
+        securityKey.setOnAction(e -> Motion.signInExit(form, rightPanel, () -> onSignedIn.accept(null)));
 
         Label foot = Ui.lbl("Restricted system · every sign-in is logged and audited", "signin-foot");
         foot.setMaxWidth(Double.MAX_VALUE);
@@ -137,8 +173,12 @@ public class SignInScreen extends StackPane {
         form.getChildren().addAll(
                 Ui.col(6, title, intro),
                 Ui.col(7, Ui.lbl("Work account", "field-label"), account),
-                Ui.col(7, Ui.lbl("Password", "field-label"), passwordShell),
-                optionsRow, signInWrap, or, sso, securityKey, foot);
+                Ui.col(7, Ui.lbl("Password", "field-label"), passwordShell));
+        if (adMode) {
+            form.getChildren().addAll(signInWrap, status);
+        } else {
+            form.getChildren().addAll(optionsRow, signInWrap, or, sso, securityKey, foot);
+        }
 
         /* ---- right: the product panel ---- */
         rightPanel.getStyleClass().add("signin-right");

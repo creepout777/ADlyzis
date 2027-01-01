@@ -45,7 +45,7 @@ public class Sidebar extends GlassCard {
     private final Map<NavGroup, javafx.scene.Node> chevrons = new EnumMap<>(NavGroup.class);
     private final Map<NavGroup, Boolean> open = new EnumMap<>(NavGroup.class);
 
-    public Sidebar(SessionUser user, int incidentBadge, Consumer<Route> onNavigate) {
+    public Sidebar(SessionUser user, int incidentBadge, Consumer<Route> onNavigate, Runnable onSignOut) {
         super(14);
         getStyleClass().remove("card-pad-lg");
         getStyleClass().add("sidebar");
@@ -58,7 +58,7 @@ public class Sidebar extends GlassCard {
 
         HBox brand = Logo.lockup();
         brand.setPadding(new Insets(2, 6, 4, 6));
-        getChildren().addAll(brand, accountButton(user));
+        getChildren().addAll(brand, accountButton(user, onSignOut));
 
         pill.getStyleClass().add("nav-pill");
         pill.setPrefHeight(ITEM_HEIGHT);
@@ -101,7 +101,7 @@ public class Sidebar extends GlassCard {
         getChildren().add(scroller);
     }
 
-    private Node accountButton(SessionUser user) {
+    private Node accountButton(SessionUser user, Runnable onSignOut) {
         StackPane avatar = avatar(40);
         Label name = Ui.lbl(user.displayName(), "account-name");
         Label detail = Ui.lbl(user.accountLine(), "account-detail");
@@ -125,11 +125,14 @@ public class Sidebar extends GlassCard {
             VBox list = new VBox(2,
                     ad.sentinel.ui.components.GlassPopover.header(user.account().toUpperCase(), null),
                     ad.sentinel.ui.components.GlassPopover.item(Icons.USER, user.displayName(),
-                            user.role(), null, owner),
-                    ad.sentinel.ui.components.GlassPopover.item(Icons.EYE, "Switch to Tier 1 view",
-                            "See the app with Tier 1 permissions", null, owner),
+                            user.role(), null, owner));
+            if (onSignOut == null) {
+                list.getChildren().add(ad.sentinel.ui.components.GlassPopover.item(Icons.EYE,
+                        "Switch to Tier 1 view", "See the app with Tier 1 permissions", null, owner));
+            }
+            list.getChildren().addAll(
                     ad.sentinel.ui.components.GlassPopover.divider(),
-                    ad.sentinel.ui.components.GlassPopover.item(Icons.LOCK, "Sign out", null, null, owner));
+                    ad.sentinel.ui.components.GlassPopover.item(Icons.LOCK, "Sign out", null, onSignOut, owner));
             owner[0] = ad.sentinel.ui.components.GlassPopover.belowLeft(button, list, 240);
         });
         return button;
